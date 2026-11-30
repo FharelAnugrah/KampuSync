@@ -1,18 +1,24 @@
 "use client";
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Search } from "lucide-react";
+import { Plus } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, Label, Select } from "@/components/ui/form-controls";
+import { SearchInput, useDebouncedValue } from "@/components/ui/search-input";
 import { ConfirmDialog, Modal } from "@/components/ui/dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableActionsCell, TableBody, TableCell, TableColGroup, TableHead, TableHeader, TableMobileCard, TableMobileList, TablePagination, TableRow, TableToolbar, TableTwoLineCell } from "@/components/ui/table";
 import { EmptyState, FeedbackAlert, StatusBadge } from "@/components/ui/feedback";
-export function StudentsClient({ initialItems, programs, lecturers, }) {
+export function StudentsClient({ initialItems, initialTotal = initialItems.length, pageSize = 20, programs, lecturers, }) {
     const router = useRouter();
+    const [remoteData, setRemoteData] = React.useState(null);
+    const [page, setPage] = React.useState(1);
     const [search, setSearch] = React.useState("");
+    const debouncedSearch = useDebouncedValue(search, 350);
     const [programFilter, setProgramFilter] = React.useState("");
+    const [searching, setSearching] = React.useState(false);
+    const requestSeqRef = React.useRef(0);
     const [createOpen, setCreateOpen] = React.useState(false);
     const [editTarget, setEditTarget] = React.useState(null);
     const [archiveTarget, setArchiveTarget] = React.useState(null);
@@ -26,18 +32,65 @@ export function StudentsClient({ initialItems, programs, lecturers, }) {
     const [phone, setPhone] = React.useState("");
     const [loading, setLoading] = React.useState(false);
     const [feedback, setFeedback] = React.useState(null);
-    const filtered = React.useMemo(() => {
-        const q = search.trim().toLowerCase();
-        return initialItems.filter((s) => {
-            if (programFilter && s.study_program_id !== programFilter)
-                return false;
-            if (!q)
-                return true;
-            return (s.nim.toLowerCase().includes(q) ||
-                s.full_name.toLowerCase().includes(q) ||
-                s.email.toLowerCase().includes(q));
-        });
-    }, [initialItems, search, programFilter]);
+
+    const isDefaultView = !debouncedSearch && !programFilter && page === 1;
+    const items = isDefaultView || !remoteData ? initialItems : remoteData.items;
+    const total = isDefaultView || !remoteData ? initialTotal : remoteData.total;
+
+    const fetchStudents = React.useCallback(async (queryText, programId, targetPage, signal) => {
+        const seq = ++requestSeqRef.current;
+        await Promise.resolve();
+        if (signal?.aborted || seq !== requestSeqRef.current) {
+            return;
+        }
+        setSearching(true);
+        try {
+            const params = new URLSearchParams({
+                page: String(targetPage),
+                pageSize: String(pageSize),
+            });
+            if (queryText.trim()) {
+                params.set("search", queryText.trim());
+            }
+            if (programId) {
+                params.set("studyProgramId", programId);
+            }
+            const res = await fetch(`/api/admin/students?${params.toString()}`, { signal });
+            const json = await res.json();
+            if (!res.ok || !json.ok) {
+                throw new Error(json.error ?? "Gagal memuat data mahasiswa.");
+            }
+            if (seq === requestSeqRef.current) {
+                setRemoteData({ items: json.data.items, total: json.data.total });
+            }
+        }
+        catch (err) {
+            if (err?.name !== "AbortError" && seq === requestSeqRef.current) {
+                setFeedback({ type: "error", message: err.message });
+            }
+        }
+        finally {
+            if (seq === requestSeqRef.current) {
+                setSearching(false);
+            }
+        }
+    }, [pageSize]);
+
+    React.useEffect(() => {
+        if (isDefaultView) {
+            return;
+        }
+        const controller = new AbortController();
+        const timer = setTimeout(() => {
+            void fetchStudents(debouncedSearch, programFilter, page, controller.signal);
+        }, 0);
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
+    }, [isDefaultView, debouncedSearch, programFilter, page, fetchStudents]);
+
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
     async function handleSave(e) {
         e.preventDefault();
         setLoading(true);
@@ -74,6 +127,7 @@ export function StudentsClient({ initialItems, programs, lecturers, }) {
                 setCreateOpen(false);
             }
             router.refresh();
+            void fetchStudents(debouncedSearch, programFilter, page);
         }
         catch (err) {
             setFeedback({ type: "error", message: err.message });
@@ -92,12 +146,14 @@ export function StudentsClient({ initialItems, programs, lecturers, }) {
                 method: "PATCH",
                 body: JSON.stringify({ status: nextStatus }),
             });
+            const statusLabel = nextStatus === "ACTIVE" ? "Aktif" : "Nonaktif";
             setFeedback({
                 type: "success",
-                message: `Status akun & profil ${archiveTarget.full_name} diubah menjadi ${nextStatus}.`,
+                message: `Status akun dan profil ${archiveTarget.full_name} diubah menjadi ${statusLabel}.`,
             });
             setArchiveTarget(null);
             router.refresh();
+            void fetchStudents(debouncedSearch, programFilter, page);
         }
         catch (err) {
             setFeedback({ type: "error", message: err.message });
@@ -109,19 +165,9 @@ export function StudentsClient({ initialItems, programs, lecturers, }) {
     return (<div className="space-y-4">
       {feedback ? <FeedbackAlert type={feedback.type} message={feedback.message}/> : null}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-1 flex-wrap gap-2">
-          <div className="relative w-full sm:max-w-xs">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#64748B]"/>
-            <Input placeholder="Cari NIM, nama, atau email..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9"/>
-          </div>
-          <Select aria-label="Filter program studi" value={programFilter} onChange={(e) => setProgramFilter(e.target.value)} className="w-full sm:w-56">
-            <option value="">Semua Program Studi</option>
-            {programs.map((p) => (<option key={p.id} value={p.id}>{p.name}</option>))}
-          </Select>
-        </div>
-
-        <Button onClick={() => {
+      <TableToolbar
+        action={
+          <Button onClick={() => {
             setEditTarget(null);
             setEmail("");
             setPassword("Kampusync123!");
@@ -132,55 +178,152 @@ export function StudentsClient({ initialItems, programs, lecturers, }) {
             setEntryYear("2026");
             setPhone("");
             setCreateOpen(true);
-        }}>
-          <Plus className="h-4 w-4"/>
-          Registrasi Mahasiswa
-        </Button>
-      </div>
+          }}>
+            <Plus className="h-4 w-4"/>
+            Registrasi Mahasiswa
+          </Button>
+        }
+      >
+        <SearchInput
+          value={search}
+          onChange={(val) => {
+            setSearch(val);
+            setPage(1);
+          }}
+          onClear={() => {
+            setSearch("");
+            setPage(1);
+          }}
+          loading={searching}
+          placeholder="Cari NIM, nama, atau email..."
+          className="w-full sm:max-w-xs"
+        />
+        <Select aria-label="Filter program studi" value={programFilter} onChange={(e) => {
+          setProgramFilter(e.target.value);
+          setPage(1);
+        }} className="w-full sm:w-56">
+          <option value="">Semua Program Studi</option>
+          {programs.map((p) => (<option key={p.id} value={p.id}>{p.name}</option>))}
+        </Select>
+      </TableToolbar>
 
-      {filtered.length === 0 ? (<EmptyState title="Mahasiswa tidak ditemukan" description="Sesuaikan kata kunci pencarian atau daftarkan mahasiswa baru."/>) : (<Card>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>NIM</TableHead>
-                <TableHead>Nama</TableHead>
-                <TableHead>Program Studi</TableHead>
-                <TableHead>Dosen Wali</TableHead>
-                <TableHead>Angkatan</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Aksi</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.map((s) => (<TableRow key={s.id}>
-                  <TableCell className="font-semibold">{s.nim}</TableCell>
-                  <TableCell>
-                    <div>
-                      <p className="font-medium">{s.full_name}</p>
-                      <p className="text-xs text-[#64748B]">{s.email}</p>
-                    </div>
-                  </TableCell>
-                  <TableCell>{s.study_program_name}</TableCell>
-                  <TableCell>{s.advisor_name ?? <span className="text-[#64748B]">Belum ditetapkan</span>}</TableCell>
-                  <TableCell>{s.entry_year}</TableCell>
-                  <TableCell><StatusBadge status={s.status}/></TableCell>
-                  <TableCell className="text-right space-x-2">
-                    <Button size="sm" variant="outline" onClick={() => {
-                    setEditTarget(s);
-                    setFullName(s.full_name);
-                    setStudyProgramId(s.study_program_id);
-                    setAdvisorLecturerId(s.advisor_lecturer_id ?? "");
-                    setPhone(s.phone ?? "");
+      {items.length === 0 ? (<EmptyState title="Mahasiswa tidak ditemukan" description={search || programFilter
+                ? "Tidak ada data mahasiswa yang sesuai dengan kata kunci atau filter saat ini."
+                : "Daftarkan mahasiswa baru untuk memulai pengelolaan akademik."} action={search || programFilter ? (<Button variant="outline" size="sm" onClick={() => {
+                    setSearch("");
+                    setProgramFilter("");
+                    setPage(1);
                 }}>
+              Reset Pencarian
+            </Button>) : null}/>) : (<Card>
+          <TableMobileList>
+            {items.map((s) => (
+              <TableMobileCard
+                key={s.id}
+                title={s.full_name}
+                subtitle={`${s.nim} • ${s.email}`}
+                badge={<StatusBadge status={s.status}/>}
+                meta={
+                  <>
+                    <p>{s.study_program_name} (Angkatan {s.entry_year})</p>
+                    <p>Dosen Wali: {s.advisor_name ?? "Belum ditetapkan"}</p>
+                  </>
+                }
+                actions={
+                  <>
+                    <Button size="sm" variant="outline" onClick={() => {
+                      setEditTarget(s);
+                      setFullName(s.full_name);
+                      setStudyProgramId(s.study_program_id);
+                      setAdvisorLecturerId(s.advisor_lecturer_id ?? "");
+                      setPhone(s.phone ?? "");
+                    }}>
                       Ubah
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => setArchiveTarget(s)}>
                       {s.status === "ACTIVE" ? "Nonaktifkan" : "Aktifkan"}
                     </Button>
-                  </TableCell>
-                </TableRow>))}
-            </TableBody>
-          </Table>
+                  </>
+                }
+              />
+            ))}
+          </TableMobileList>
+          <div className="hidden sm:block">
+            <Table fixed>
+              <TableColGroup
+                columns={[
+                  { className: "w-[14%] xl:w-[13%]" },
+                  { className: "w-[21%] xl:w-[22%]" },
+                  { className: "hidden md:table-column md:w-[18%] xl:w-[19%]" },
+                  { className: "hidden lg:table-column lg:w-[15%] xl:w-[17%]" },
+                  { className: "w-[11%] xl:w-[10%]" },
+                  { className: "w-[21%] xl:w-[19%]" },
+                ]}
+              />
+              <TableHeader>
+                <TableRow>
+                  <TableHead>NIM</TableHead>
+                  <TableHead>Mahasiswa</TableHead>
+                  <TableHead className="hidden md:table-cell">Program Studi</TableHead>
+                  <TableHead className="hidden lg:table-cell">Dosen Wali</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Aksi</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {items.map((s) => (<TableRow key={s.id}>
+                    <TableCell className="whitespace-nowrap font-semibold tabular-nums">{s.nim}</TableCell>
+                    <TableCell>
+                      <TableTwoLineCell
+                        primary={s.full_name}
+                        secondary={s.email}
+                      />
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      <TableTwoLineCell
+                        primary={s.study_program_name}
+                        secondary={`Angkatan ${s.entry_year}`}
+                        secondaryClassName="tabular-nums"
+                      />
+                    </TableCell>
+                    <TableCell className="hidden lg:table-cell">
+                      {s.advisor_name ? (
+                        <span className="line-clamp-2 leading-snug text-[#172033]" title={s.advisor_name}>
+                          {s.advisor_name}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-[#64748B]">Belum ditetapkan</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap"><StatusBadge status={s.status}/></TableCell>
+                    <TableActionsCell>
+                      <Button size="sm" variant="outline" onClick={() => {
+                        setEditTarget(s);
+                        setFullName(s.full_name);
+                        setStudyProgramId(s.study_program_id);
+                        setAdvisorLecturerId(s.advisor_lecturer_id ?? "");
+                        setPhone(s.phone ?? "");
+                      }}>
+                        Ubah
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => setArchiveTarget(s)}>
+                        {s.status === "ACTIVE" ? "Nonaktifkan" : "Aktifkan"}
+                      </Button>
+                    </TableActionsCell>
+                  </TableRow>))}
+              </TableBody>
+            </Table>
+          </div>
+          <TablePagination
+            showingCount={items.length}
+            totalCount={total}
+            itemLabel="mahasiswa"
+            page={page}
+            totalPages={totalPages}
+            disabled={searching}
+            onPrev={() => setPage((p) => Math.max(1, p - 1))}
+            onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
+          />
         </Card>)}
 
       <Modal open={createOpen || Boolean(editTarget)} onClose={() => {
@@ -226,7 +369,7 @@ export function StudentsClient({ initialItems, programs, lecturers, }) {
             <div className="space-y-1.5">
               <Label htmlFor="stu-adv">Dosen Wali</Label>
               <Select id="stu-adv" value={advisorLecturerId} onChange={(e) => setAdvisorLecturerId(e.target.value)}>
-                <option value="">— Belum ditentukan —</option>
+                <option value="">Belum ditentukan</option>
                 {lecturers.map((l) => (<option key={l.id} value={l.id}>{l.full_name}</option>))}
               </Select>
             </div>
