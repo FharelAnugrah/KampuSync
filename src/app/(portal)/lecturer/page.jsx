@@ -65,7 +65,7 @@ export default async function LecturerDashboardPage() {
         <Card className="lg:col-span-2">
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle>Jadwal Mengajar</CardTitle>
-            <Link href="/lecturer/schedule" className="text-xs font-medium text-[#2457A6] hover:underline">
+            <Link href="/lecturer/schedule" className="text-xs font-medium text-primary hover:underline">
               Lihat kalender
             </Link>
           </CardHeader>
@@ -89,7 +89,7 @@ export default async function LecturerDashboardPage() {
         <Card>
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle>Antrean Perwalian</CardTitle>
-            {lecturer.adviseeCount > 0 ? (<Link href="/lecturer/perwalian" className="text-xs font-medium text-[#2457A6] hover:underline">
+            {lecturer.adviseeCount > 0 ? (<Link href="/lecturer/perwalian" className="text-xs font-medium text-primary hover:underline">
                 Buka
               </Link>) : null}
           </CardHeader>

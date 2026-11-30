@@ -198,7 +198,7 @@ export function LecturerAttendanceClient({ classes, selectedClassId, sessions, s
           <CardContent>
             {sessions.length === 0 ? (<p className="text-sm text-[#64748B]">Belum ada sesi pertemuan untuk kelas ini.</p>) : (<div className="space-y-2">
                 {sessions.map((s) => (<button key={s.id} type="button" onClick={() => router.push(`/lecturer/attendance?classId=${selectedClassId}&sessionId=${s.id}`)} className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-left text-sm transition-colors cursor-pointer ${s.id === activeSession?.id
-                    ? "border-[#2457A6] bg-[#EFF6FF]"
+                    ? "border-primary bg-primary-light"
                     : "border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]"}`}>
                     <div>
                       <p className="font-semibold text-[#172033]">
@@ -249,7 +249,7 @@ export function LecturerAttendanceClient({ classes, selectedClassId, sessions, s
                   <p className="text-[#475569]">
                     Mahasiswa dapat memindai QR Code atau memasukkan kode alternatif berikut di menu Presensi:
                   </p>
-                  {fallbackCode ? (<div className="inline-block rounded-lg border border-[#BFDBFE] bg-white px-4 py-2 font-mono text-2xl font-bold tracking-widest text-[#2457A6]">
+                  {fallbackCode ? (<div className="inline-block rounded-lg border border-primary-border bg-white px-4 py-2 font-mono text-2xl font-bold tracking-widest text-primary">
                       {fallbackCode}
                     </div>) : (<p className="text-xs text-[#64748B]">Kode hanya ditampilkan saat sesi dibuat/diperbarui demi keamanan token.</p>)}
                 </div>

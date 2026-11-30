@@ -46,7 +46,7 @@ export function StudentAttendanceClient({ openQrSessions, recaps, }) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <QrCode className="h-5 w-5 text-[#2457A6]"/>
+            <QrCode className="h-5 w-5 text-primary"/>
             Presensi Sesi QR / Kode Aktif
           </CardTitle>
           <CardDescription>

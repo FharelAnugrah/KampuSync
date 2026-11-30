@@ -218,7 +218,7 @@ export function LecturerGradesClient({ classes, selectedClassId, initialComponen
                             },
                         }))} className="w-24"/>
                         </TableCell>))}
-                      <TableCell className="font-semibold text-[#2457A6]">
+                      <TableCell className="font-semibold text-primary">
                         {preview.toFixed(2)}
                       </TableCell>
                       <TableCell>

@@ -21,7 +21,7 @@ export default async function LecturerPerwalianDetailPage({ params, }) {
       <Card>
         <CardHeader className="flex-row items-center justify-between">
           <CardTitle>Daftar Kelas Dipilih</CardTitle>
-          <span className="text-sm font-bold text-[#2457A6]">{totalCredits} SKS</span>
+          <span className="text-sm font-bold text-primary">{totalCredits} SKS</span>
         </CardHeader>
         <CardContent className="p-0">
           <Table>

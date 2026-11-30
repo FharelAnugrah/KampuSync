@@ -148,7 +148,7 @@ export function KrsClient({
               <p
                 className={cn(
                   "text-xl font-bold transition-colors duration-150",
-                  totalCredits > maxCredits ? "text-[#C53030]" : "text-[#2457A6]"
+                  totalCredits > maxCredits ? "text-[#C53030]" : "text-primary"
                 )}
               >
                 {totalCredits} / {maxCredits} SKS
@@ -169,7 +169,7 @@ export function KrsClient({
                     ? "bg-[#C53030]"
                     : creditPct >= 85
                       ? "bg-[#B7791F]"
-                      : "bg-[#2457A6]"
+                      : "bg-primary"
                 )}
                 style={{ width: `${creditPct}%` }}
               />
@@ -228,7 +228,7 @@ export function KrsClient({
                     className={cn(
                       "transition-[border-color,box-shadow,background-color] duration-150",
                       selected
-                        ? "border-[#2457A6] bg-[#F8FAFF] ring-1 ring-[#2457A6]"
+                        ? "border-primary bg-primary-light/50 ring-1 ring-primary"
                         : "hover:border-[#CBD5E1] hover:shadow-sm"
                     )}
                   >

@@ -24,7 +24,7 @@ export default async function StudentCalendarPage() {
                   {ev.description ? <p className="text-sm text-[#475569]">{ev.description}</p> : null}
                 </div>
                 <div className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#F8FAFC] px-3 py-1.5 text-xs font-medium text-[#172033]">
-                  <Calendar className="h-3.5 w-3.5 text-[#2457A6]"/>
+                  <Calendar className="h-3.5 w-3.5 text-primary"/>
                   {formatDateID(ev.start_date)} – {formatDateID(ev.end_date)}
                 </div>
               </CardContent>

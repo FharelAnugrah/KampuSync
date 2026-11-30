@@ -71,7 +71,7 @@ export default async function StudentDashboardPage() {
         <Card className="lg:col-span-2">
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle>Jadwal Kuliah Terdekat</CardTitle>
-            <Link href="/student/schedule" className="text-xs font-medium text-[#2457A6] hover:underline">
+            <Link href="/student/schedule" className="text-xs font-medium text-primary hover:underline">
               Jadwal lengkap
             </Link>
           </CardHeader>
@@ -87,7 +87,7 @@ export default async function StudentDashboardPage() {
                       <p className="text-xs text-[#64748B]">{s.room}</p>
                     </div>
                     <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#172033]">
-                      <Clock className="h-3.5 w-3.5 text-[#2457A6]" aria-hidden="true"/>
+                      <Clock className="h-3.5 w-3.5 text-primary" aria-hidden="true"/>
                       {formatDayName(s.day_of_week)}, {formatTimeRange(s.start_time, s.end_time)}
                     </span>
                   </li>))}
@@ -101,9 +101,9 @@ export default async function StudentDashboardPage() {
             {krs ? <StatusBadge status={krs.status}/> : null}
           </CardHeader>
           <CardContent className="grid gap-2.5">
-            <Link href="/student/attendance" className="group interactive-tile flex items-center justify-between rounded-lg border border-[#E2E8F0] p-3 text-sm font-medium hover:border-[#2457A6]/40 hover:bg-[#F8FAFF] hover:shadow-xs">
+            <Link href="/student/attendance" className="group interactive-tile flex items-center justify-between rounded-lg border border-[#E2E8F0] p-3 text-sm font-medium hover:border-primary/40 hover:bg-primary-light/50 hover:shadow-xs">
               <span className="flex items-center gap-2.5">
-                <QrCode className="h-4 w-4 text-[#2457A6]" aria-hidden="true"/>
+                <QrCode className="h-4 w-4 text-primary" aria-hidden="true"/>
                 Presensi QR / Kode
               </span>
               <span className="flex items-center gap-1.5">
@@ -113,16 +113,16 @@ export default async function StudentDashboardPage() {
                 <ChevronRight className="h-4 w-4 text-[#64748B] transition-transform duration-150 motion-safe:group-hover:translate-x-0.5" aria-hidden="true"/>
               </span>
             </Link>
-            <Link href="/student/schedule" className="group interactive-tile flex items-center justify-between rounded-lg border border-[#E2E8F0] p-3 text-sm font-medium hover:border-[#2457A6]/40 hover:bg-[#F8FAFF] hover:shadow-xs">
+            <Link href="/student/schedule" className="group interactive-tile flex items-center justify-between rounded-lg border border-[#E2E8F0] p-3 text-sm font-medium hover:border-primary/40 hover:bg-primary-light/50 hover:shadow-xs">
               <span className="flex items-center gap-2.5">
-                <Clock className="h-4 w-4 text-[#2457A6]" aria-hidden="true"/>
+                <Clock className="h-4 w-4 text-primary" aria-hidden="true"/>
                 Jadwal Kuliah Mingguan
               </span>
               <ChevronRight className="h-4 w-4 text-[#64748B] transition-transform duration-150 motion-safe:group-hover:translate-x-0.5" aria-hidden="true"/>
             </Link>
-            <Link href="/student/grades" className="group interactive-tile flex items-center justify-between rounded-lg border border-[#E2E8F0] p-3 text-sm font-medium hover:border-[#2457A6]/40 hover:bg-[#F8FAFF] hover:shadow-xs">
+            <Link href="/student/grades" className="group interactive-tile flex items-center justify-between rounded-lg border border-[#E2E8F0] p-3 text-sm font-medium hover:border-primary/40 hover:bg-primary-light/50 hover:shadow-xs">
               <span className="flex items-center gap-2.5">
-                <Award className="h-4 w-4 text-[#2457A6]" aria-hidden="true"/>
+                <Award className="h-4 w-4 text-primary" aria-hidden="true"/>
                 Lihat Nilai Terbaru
               </span>
               <ChevronRight className="h-4 w-4 text-[#64748B] transition-transform duration-150 motion-safe:group-hover:translate-x-0.5" aria-hidden="true"/>
@@ -135,7 +135,7 @@ export default async function StudentDashboardPage() {
         <Card>
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle>Nilai Terbaru Diterbitkan</CardTitle>
-            <Link href="/student/grades" className="text-xs font-medium text-[#2457A6] hover:underline">
+            <Link href="/student/grades" className="text-xs font-medium text-primary hover:underline">
               Semua nilai
             </Link>
           </CardHeader>
@@ -146,7 +146,7 @@ export default async function StudentDashboardPage() {
                       <p className="font-medium">{g.course_code} — {g.course_name}</p>
                       <p className="text-xs text-[#64748B]">{g.period_name}</p>
                     </div>
-                    <span className="rounded-lg bg-[#EFF6FF] px-2.5 py-1 text-sm font-bold text-[#2457A6]">
+                    <span className="rounded-lg bg-primary-light px-2.5 py-1 text-sm font-bold text-primary">
                       {g.published_letter_grade} ({g.published_final_score})
                     </span>
                   </li>))}
@@ -157,7 +157,7 @@ export default async function StudentDashboardPage() {
         <Card>
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle>Pengumuman Akademik</CardTitle>
-            <Link href="/student/announcements" className="text-xs font-medium text-[#2457A6] hover:underline">
+            <Link href="/student/announcements" className="text-xs font-medium text-primary hover:underline">
               Lihat semua
             </Link>
           </CardHeader>

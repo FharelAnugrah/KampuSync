@@ -55,7 +55,7 @@ export function ScheduleView({ items }) {
               className={cn(
                 "rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
                 selectedDay === "ALL"
-                  ? "bg-[#2457A6] text-white"
+                  ? "bg-primary text-white"
                   : "border border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F6F8FB]"
               )}
             >
@@ -70,7 +70,7 @@ export function ScheduleView({ items }) {
                 className={cn(
                   "rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
                   selectedDay === String(day)
-                    ? "bg-[#2457A6] text-white"
+                    ? "bg-primary text-white"
                     : "border border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F6F8FB]"
                 )}
               >
@@ -94,7 +94,7 @@ export function ScheduleView({ items }) {
             className={cn(
               "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
               mode === "list"
-                ? "bg-[#2457A6] text-white"
+                ? "bg-primary text-white"
                 : "text-[#475569] hover:bg-[#F6F8FB] hover:text-[#172033]"
             )}
           >
@@ -108,7 +108,7 @@ export function ScheduleView({ items }) {
             className={cn(
               "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
               mode === "weekly"
-                ? "bg-[#2457A6] text-white"
+                ? "bg-primary text-white"
                 : "text-[#475569] hover:bg-[#F6F8FB] hover:text-[#172033]"
             )}
           >
@@ -131,7 +131,7 @@ export function ScheduleView({ items }) {
                     {item.partnerLabel} • {item.room}
                   </p>
                 </div>
-                <div className="inline-flex w-fit items-center rounded-lg bg-[#EFF6FF] px-3 py-1.5 text-xs font-semibold text-[#2457A6]">
+                <div className="inline-flex w-fit items-center rounded-lg bg-primary-light px-3 py-1.5 text-xs font-semibold text-primary">
                   {formatDayName(item.dayOfWeek)}, {formatTimeRange(item.startTime, item.endTime)}
                 </div>
               </CardContent>
@@ -154,9 +154,9 @@ export function ScheduleView({ items }) {
                     dayItems.map((it) => (
                       <div
                         key={it.id}
-                        className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs transition-colors hover:border-[#2457A6]/40 hover:bg-[#F8FAFF]"
+                        className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs transition-colors hover:border-primary/40 hover:bg-primary-light/50"
                       >
-                        <p className="font-semibold text-[#2457A6]">
+                        <p className="font-semibold text-primary">
                           {formatTimeRange(it.startTime, it.endTime)}
                         </p>
                         <p className="mt-1 font-semibold text-[#172033]">

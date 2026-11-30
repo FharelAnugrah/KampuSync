@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/form-controls";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { FeedbackAlert, StatCard } from "@/components/ui/feedback";
+import { KampusyncLogo } from "@/components/shared/kampusync-logo";
 export function KhsClient({ studentName, nim, studyProgramName, periods, selectedPeriodId, items, totalCredits, publishedCredits, ips, ipk, hasUnpublishedGrades, }) {
     const router = useRouter();
     return (<div className="space-y-6">
@@ -31,6 +32,7 @@ export function KhsClient({ studentName, nim, studyProgramName, periods, selecte
 
       {/* Print header */}
       <div className="hidden print-only border-b border-[#CBD5E1] pb-4 mb-4">
+        <KampusyncLogo size="xs" className="mb-2" />
         <h2 className="text-lg font-bold">KARTU HASIL STUDI (KHS) — KAMPUSYNC</h2>
         <p className="text-sm">
           {studentName} • NIM {nim} • {studyProgramName}

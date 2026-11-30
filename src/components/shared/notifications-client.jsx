@@ -69,7 +69,7 @@ export function NotificationsClient({ items }) {
           <Card
             key={n.id}
             interactive
-            className={!n.is_read ? "border-[#2457A6]/40 bg-[#F8FAFF]" : ""}
+            className={!n.is_read ? "border-primary/40 bg-primary-light/50" : ""}
           >
             <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1">
