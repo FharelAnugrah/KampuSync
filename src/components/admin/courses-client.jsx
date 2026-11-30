@@ -1,18 +1,20 @@
 "use client";
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Search } from "lucide-react";
+import { Plus } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input, Label, Select, Textarea } from "@/components/ui/form-controls";
+import { SearchInput, useDebouncedValue } from "@/components/ui/search-input";
 import { ConfirmDialog, Modal } from "@/components/ui/dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableActionsCell, TableBody, TableCell, TableColGroup, TableHead, TableHeader, TableMobileCard, TableMobileList, TableRow, TableToolbar, TableTwoLineCell } from "@/components/ui/table";
 import { EmptyState, FeedbackAlert, StatusBadge } from "@/components/ui/feedback";
 export function CoursesClient({ initialItems, programs, }) {
     const router = useRouter();
     const [search, setSearch] = React.useState("");
+    const debouncedSearch = useDebouncedValue(search, 350);
     const [open, setOpen] = React.useState(false);
     const [editTarget, setEditTarget] = React.useState(null);
     const [archiveTarget, setArchiveTarget] = React.useState(null);
@@ -26,13 +28,13 @@ export function CoursesClient({ initialItems, programs, }) {
     const [loading, setLoading] = React.useState(false);
     const [feedback, setFeedback] = React.useState(null);
     const filtered = React.useMemo(() => {
-        const q = search.trim().toLowerCase();
+        const q = debouncedSearch.trim().toLowerCase();
         if (!q)
             return initialItems;
         return initialItems.filter((c) => c.code.toLowerCase().includes(q) ||
             c.name.toLowerCase().includes(q) ||
             c.study_program_name.toLowerCase().includes(q));
-    }, [initialItems, search]);
+    }, [initialItems, debouncedSearch]);
     function togglePrereq(id) {
         setPrerequisiteIds((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
     }
@@ -103,12 +105,9 @@ export function CoursesClient({ initialItems, programs, }) {
     return (<div className="space-y-4">
       {feedback ? <FeedbackAlert type={feedback.type} message={feedback.message}/> : null}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#64748B]"/>
-          <Input placeholder="Cari kode atau nama mata kuliah..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9"/>
-        </div>
-        <Button onClick={() => {
+      <TableToolbar
+        action={
+          <Button onClick={() => {
             setEditTarget(null);
             setStudyProgramId(programs[0]?.id ?? "");
             setCode("");
@@ -118,64 +117,127 @@ export function CoursesClient({ initialItems, programs, }) {
             setDescription("");
             setPrerequisiteIds([]);
             setOpen(true);
-        }}>
-          <Plus className="h-4 w-4"/>
-          Tambah Mata Kuliah
-        </Button>
-      </div>
+          }}>
+            <Plus className="h-4 w-4"/>
+            Tambah Mata Kuliah
+          </Button>
+        }
+      >
+        <SearchInput value={search} onChange={setSearch} placeholder="Cari kode atau nama mata kuliah..." className="w-full sm:max-w-xs"/>
+      </TableToolbar>
 
-      {filtered.length === 0 ? (<EmptyState title="Belum ada mata kuliah" description="Tambahkan mata kuliah dan prasyaratnya."/>) : (<Card>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Kode</TableHead>
-                <TableHead>Mata Kuliah</TableHead>
-                <TableHead>Prodi</TableHead>
-                <TableHead>SKS</TableHead>
-                <TableHead>Prasyarat</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Aksi</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.map((c) => (<TableRow key={c.id}>
-                  <TableCell className="font-semibold">{c.code}</TableCell>
-                  <TableCell>
-                    <div>
-                      <p className="font-medium">{c.name}</p>
-                      {c.recommended_semester ? (<p className="text-xs text-[#64748B]">Saran Semester {c.recommended_semester}</p>) : null}
-                    </div>
-                  </TableCell>
-                  <TableCell>{c.study_program_name}</TableCell>
-                  <TableCell>{c.credits} SKS</TableCell>
-                  <TableCell>
-                    {c.prerequisites.length === 0 ? (<span className="text-xs text-[#64748B]">Tidak ada</span>) : (<div className="flex flex-wrap gap-1">
-                        {c.prerequisites.map((p) => (<Badge key={p.prerequisiteCourseId} variant="info">
-                            {p.code}
-                          </Badge>))}
-                      </div>)}
-                  </TableCell>
-                  <TableCell><StatusBadge status={c.status}/></TableCell>
-                  <TableCell className="text-right space-x-2">
+      {filtered.length === 0 ? (<EmptyState title={search ? "Mata kuliah tidak ditemukan" : "Belum ada mata kuliah"} description={search ? `Tidak ada mata kuliah yang cocok dengan "${search}".` : "Tambahkan mata kuliah dan prasyaratnya."} action={search ? (<Button variant="outline" size="sm" onClick={() => setSearch("")}>Reset Pencarian</Button>) : null}/>) : (<Card>
+          <TableMobileList>
+            {filtered.map((c) => (
+              <TableMobileCard
+                key={c.id}
+                title={`${c.code} • ${c.name}`}
+                subtitle={`${c.study_program_name} • ${c.credits} SKS`}
+                badge={<StatusBadge status={c.status}/>}
+                meta={
+                  <>
+                    <p>{c.recommended_semester ? `Semester ${c.recommended_semester}` : "Semester Umum"}</p>
+                    {c.prerequisites.length > 0 ? (
+                      <p>Prasyarat: {c.prerequisites.map((p) => p.code).join(", ")}</p>
+                    ) : null}
+                  </>
+                }
+                actions={
+                  <>
                     <Button size="sm" variant="outline" onClick={() => {
-                    setEditTarget(c);
-                    setStudyProgramId(c.study_program_id);
-                    setCode(c.code);
-                    setName(c.name);
-                    setCredits(String(c.credits));
-                    setRecommendedSemester(c.recommended_semester ? String(c.recommended_semester) : "");
-                    setDescription(c.description ?? "");
-                    setPrerequisiteIds(c.prerequisites.map((p) => p.prerequisiteCourseId));
-                }}>
+                      setEditTarget(c);
+                      setStudyProgramId(c.study_program_id);
+                      setCode(c.code);
+                      setName(c.name);
+                      setCredits(String(c.credits));
+                      setRecommendedSemester(c.recommended_semester ? String(c.recommended_semester) : "");
+                      setDescription(c.description ?? "");
+                      setPrerequisiteIds(c.prerequisites.map((p) => p.prerequisiteCourseId));
+                    }}>
                       Ubah
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => setArchiveTarget(c)}>
                       {c.status === "ACTIVE" ? "Arsipkan" : "Aktifkan"}
                     </Button>
-                  </TableCell>
-                </TableRow>))}
-            </TableBody>
-          </Table>
+                  </>
+                }
+              />
+            ))}
+          </TableMobileList>
+          <div className="hidden sm:block">
+            <Table fixed>
+              <TableColGroup
+                columns={[
+                  { className: "w-[11%] xl:w-[10%]" },
+                  { className: "w-[21%] xl:w-[23%]" },
+                  { className: "hidden md:table-column md:w-[16%] xl:w-[18%]" },
+                  { className: "w-[8%]" },
+                  { className: "hidden lg:table-column lg:w-[12%]" },
+                  { className: "w-[11%] xl:w-[10%]" },
+                  { className: "w-[21%] xl:w-[19%]" },
+                ]}
+              />
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Kode</TableHead>
+                  <TableHead>Mata Kuliah</TableHead>
+                  <TableHead className="hidden md:table-cell">Program Studi</TableHead>
+                  <TableHead>SKS</TableHead>
+                  <TableHead className="hidden lg:table-cell">Prasyarat</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Aksi</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filtered.map((c) => {
+                  const visiblePrereqs = c.prerequisites.slice(0, 2);
+                  const extraPrereqs = c.prerequisites.length - visiblePrereqs.length;
+                  const prereqTitle = c.prerequisites.map((p) => p.code).join(", ");
+                  return (<TableRow key={c.id}>
+                    <TableCell className="whitespace-nowrap font-semibold">{c.code}</TableCell>
+                    <TableCell>
+                      <TableTwoLineCell
+                        primary={c.name}
+                        secondary={c.recommended_semester ? `Semester ${c.recommended_semester}` : "Umum"}
+                      />
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      <span className="line-clamp-2 leading-snug text-[#475569]" title={c.study_program_name}>
+                        {c.study_program_name}
+                      </span>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap tabular-nums">{c.credits} SKS</TableCell>
+                    <TableCell className="hidden lg:table-cell" title={prereqTitle || undefined}>
+                      {c.prerequisites.length === 0 ? (<span className="text-xs text-[#64748B]">Tidak ada</span>) : (<div className="flex items-center gap-1 overflow-hidden">
+                          {visiblePrereqs.map((p) => (<Badge key={p.prerequisiteCourseId} variant="info">
+                              {p.code}
+                            </Badge>))}
+                          {extraPrereqs > 0 ? <Badge variant="neutral">+{extraPrereqs}</Badge> : null}
+                        </div>)}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap"><StatusBadge status={c.status}/></TableCell>
+                    <TableActionsCell>
+                      <Button size="sm" variant="outline" onClick={() => {
+                        setEditTarget(c);
+                        setStudyProgramId(c.study_program_id);
+                        setCode(c.code);
+                        setName(c.name);
+                        setCredits(String(c.credits));
+                        setRecommendedSemester(c.recommended_semester ? String(c.recommended_semester) : "");
+                        setDescription(c.description ?? "");
+                        setPrerequisiteIds(c.prerequisites.map((p) => p.prerequisiteCourseId));
+                      }}>
+                        Ubah
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => setArchiveTarget(c)}>
+                        {c.status === "ACTIVE" ? "Arsipkan" : "Aktifkan"}
+                      </Button>
+                    </TableActionsCell>
+                  </TableRow>);
+                })}
+              </TableBody>
+            </Table>
+          </div>
         </Card>)}
 
       <Modal open={open || Boolean(editTarget)} onClose={() => {
@@ -224,7 +286,7 @@ export function CoursesClient({ initialItems, programs, }) {
             .filter((c) => c.id !== editTarget?.id)
             .map((c) => (<label key={c.id} className="flex items-center gap-2 text-xs text-[#172033] cursor-pointer">
                     <input type="checkbox" checked={prerequisiteIds.includes(c.id)} onChange={() => togglePrereq(c.id)} className="rounded border-[#CBD5E1]"/>
-                    <span>{c.code} — {c.name}</span>
+                    <span>{c.code}: {c.name}</span>
                   </label>))}
             </div>
           </div>

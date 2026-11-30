@@ -1,17 +1,19 @@
 "use client";
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Search } from "lucide-react";
+import { Plus } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, Label, Select } from "@/components/ui/form-controls";
+import { SearchInput, useDebouncedValue } from "@/components/ui/search-input";
 import { Modal, ConfirmDialog } from "@/components/ui/dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableActionsCell, TableBody, TableCell, TableColGroup, TableHead, TableHeader, TableMobileCard, TableMobileList, TableRow, TableToolbar, TableTwoLineCell } from "@/components/ui/table";
 import { EmptyState, FeedbackAlert, StatusBadge } from "@/components/ui/feedback";
 export function StudyProgramsClient({ initialItems, faculties, }) {
     const router = useRouter();
     const [search, setSearch] = React.useState("");
+    const debouncedSearch = useDebouncedValue(search, 350);
     const [open, setOpen] = React.useState(false);
     const [editTarget, setEditTarget] = React.useState(null);
     const [archiveTarget, setArchiveTarget] = React.useState(null);
@@ -22,13 +24,13 @@ export function StudyProgramsClient({ initialItems, faculties, }) {
     const [loading, setLoading] = React.useState(false);
     const [feedback, setFeedback] = React.useState(null);
     const filtered = React.useMemo(() => {
-        const q = search.trim().toLowerCase();
+        const q = debouncedSearch.trim().toLowerCase();
         if (!q)
             return initialItems;
         return initialItems.filter((p) => p.code.toLowerCase().includes(q) ||
             p.name.toLowerCase().includes(q) ||
             p.faculty_name.toLowerCase().includes(q));
-    }, [initialItems, search]);
+    }, [initialItems, debouncedSearch]);
     async function handleSave(e) {
         e.preventDefault();
         setLoading(true);
@@ -82,60 +84,107 @@ export function StudyProgramsClient({ initialItems, faculties, }) {
     return (<div className="space-y-4">
       {feedback ? <FeedbackAlert type={feedback.type} message={feedback.message}/> : null}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#64748B]"/>
-          <Input placeholder="Cari prodi atau fakultas..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9"/>
-        </div>
-        <Button onClick={() => {
+      <TableToolbar
+        action={
+          <Button onClick={() => {
             setEditTarget(null);
             setFacultyId(faculties[0]?.id ?? "");
             setCode("");
             setName("");
             setDegreeLevel("S1");
             setOpen(true);
-        }}>
-          <Plus className="h-4 w-4"/>
-          Tambah Program Studi
-        </Button>
-      </div>
+          }}>
+            <Plus className="h-4 w-4"/>
+            Tambah Program Studi
+          </Button>
+        }
+      >
+        <SearchInput value={search} onChange={setSearch} placeholder="Cari prodi atau fakultas..." className="w-full sm:max-w-xs"/>
+      </TableToolbar>
 
-      {filtered.length === 0 ? (<EmptyState title="Belum ada program studi" description="Tambahkan program studi untuk menghubungkan mahasiswa dan mata kuliah."/>) : (<Card>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Kode</TableHead>
-                <TableHead>Program Studi</TableHead>
-                <TableHead>Jenjang</TableHead>
-                <TableHead>Fakultas</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Aksi</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.map((p) => (<TableRow key={p.id}>
-                  <TableCell className="font-semibold">{p.code}</TableCell>
-                  <TableCell>{p.name}</TableCell>
-                  <TableCell>{p.degree_level}</TableCell>
-                  <TableCell>{p.faculty_name}</TableCell>
-                  <TableCell><StatusBadge status={p.status}/></TableCell>
-                  <TableCell className="text-right space-x-2">
+      {filtered.length === 0 ? (<EmptyState title={search ? "Program studi tidak ditemukan" : "Belum ada program studi"} description={search ? `Tidak ada program studi yang cocok dengan "${search}".` : "Tambahkan program studi untuk menghubungkan mahasiswa dan mata kuliah."} action={search ? (<Button variant="outline" size="sm" onClick={() => setSearch("")}>Reset Pencarian</Button>) : null}/>) : (<Card>
+          <TableMobileList>
+            {filtered.map((p) => (
+              <TableMobileCard
+                key={p.id}
+                title={p.name}
+                subtitle={`Kode ${p.code} • Jenjang ${p.degree_level}`}
+                badge={<StatusBadge status={p.status}/>}
+                meta={<p>Fakultas: {p.faculty_name}</p>}
+                actions={
+                  <>
                     <Button size="sm" variant="outline" onClick={() => {
-                    setEditTarget(p);
-                    setFacultyId(p.faculty_id);
-                    setCode(p.code);
-                    setName(p.name);
-                    setDegreeLevel(p.degree_level);
-                }}>
+                      setEditTarget(p);
+                      setFacultyId(p.faculty_id);
+                      setCode(p.code);
+                      setName(p.name);
+                      setDegreeLevel(p.degree_level);
+                    }}>
                       Ubah
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => setArchiveTarget(p)}>
                       {p.status === "ACTIVE" ? "Arsipkan" : "Aktifkan"}
                     </Button>
-                  </TableCell>
-                </TableRow>))}
-            </TableBody>
-          </Table>
+                  </>
+                }
+              />
+            ))}
+          </TableMobileList>
+          <div className="hidden sm:block">
+            <Table fixed>
+              <TableColGroup
+                columns={[
+                  { className: "w-[11%] xl:w-[10%]" },
+                  { className: "w-[25%] xl:w-[26%]" },
+                  { className: "w-[10%]" },
+                  { className: "hidden md:table-column md:w-[21%] xl:w-[22%]" },
+                  { className: "w-[12%]" },
+                  { className: "w-[21%] xl:w-[20%]" },
+                ]}
+              />
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Kode</TableHead>
+                  <TableHead>Program Studi</TableHead>
+                  <TableHead>Jenjang</TableHead>
+                  <TableHead className="hidden md:table-cell">Fakultas</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Aksi</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filtered.map((p) => (<TableRow key={p.id}>
+                    <TableCell className="whitespace-nowrap font-semibold">{p.code}</TableCell>
+                    <TableCell>
+                      <TableTwoLineCell
+                        primary={p.name}
+                        secondary={p.faculty_name}
+                        secondaryClassName="md:hidden"
+                      />
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-[#475569]">{p.degree_level}</TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      <span className="line-clamp-2 leading-snug text-[#475569]" title={p.faculty_name}>{p.faculty_name}</span>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap"><StatusBadge status={p.status}/></TableCell>
+                    <TableActionsCell>
+                      <Button size="sm" variant="outline" onClick={() => {
+                        setEditTarget(p);
+                        setFacultyId(p.faculty_id);
+                        setCode(p.code);
+                        setName(p.name);
+                        setDegreeLevel(p.degree_level);
+                      }}>
+                        Ubah
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => setArchiveTarget(p)}>
+                        {p.status === "ACTIVE" ? "Arsipkan" : "Aktifkan"}
+                      </Button>
+                    </TableActionsCell>
+                  </TableRow>))}
+              </TableBody>
+            </Table>
+          </div>
         </Card>)}
 
       <Modal open={open || Boolean(editTarget)} onClose={() => {
@@ -146,7 +195,7 @@ export function StudyProgramsClient({ initialItems, faculties, }) {
           <div className="space-y-1.5">
             <Label htmlFor="sp-fac" required>Fakultas</Label>
             <Select id="sp-fac" value={facultyId} onChange={(e) => setFacultyId(e.target.value)}>
-              {faculties.map((f) => (<option key={f.id} value={f.id}>{f.code} — {f.name}</option>))}
+              {faculties.map((f) => (<option key={f.id} value={f.id}>{f.code}: {f.name}</option>))}
             </Select>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">

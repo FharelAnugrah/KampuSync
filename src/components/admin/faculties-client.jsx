@@ -1,17 +1,19 @@
 "use client";
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Search } from "lucide-react";
+import { Plus } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/form-controls";
+import { SearchInput, useDebouncedValue } from "@/components/ui/search-input";
 import { Modal, ConfirmDialog } from "@/components/ui/dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableActionsCell, TableBody, TableCell, TableColGroup, TableHead, TableHeader, TableMobileCard, TableMobileList, TableRow, TableToolbar, TableTwoLineCell } from "@/components/ui/table";
 import { EmptyState, FeedbackAlert, StatusBadge } from "@/components/ui/feedback";
 export function FacultiesClient({ initialItems }) {
     const router = useRouter();
     const [search, setSearch] = React.useState("");
+    const debouncedSearch = useDebouncedValue(search, 350);
     const [createOpen, setCreateOpen] = React.useState(false);
     const [editTarget, setEditTarget] = React.useState(null);
     const [archiveTarget, setArchiveTarget] = React.useState(null);
@@ -20,11 +22,11 @@ export function FacultiesClient({ initialItems }) {
     const [loading, setLoading] = React.useState(false);
     const [feedback, setFeedback] = React.useState(null);
     const filtered = React.useMemo(() => {
-        const q = search.trim().toLowerCase();
+        const q = debouncedSearch.trim().toLowerCase();
         if (!q)
             return initialItems;
         return initialItems.filter((f) => f.code.toLowerCase().includes(q) || f.name.toLowerCase().includes(q));
-    }, [initialItems, search]);
+    }, [initialItems, debouncedSearch]);
     async function handleSave(e) {
         e.preventDefault();
         setLoading(true);
@@ -67,9 +69,10 @@ export function FacultiesClient({ initialItems }) {
                 method: "PATCH",
                 body: JSON.stringify({ status: nextStatus }),
             });
+            const statusLabel = nextStatus === "ACTIVE" ? "Aktif" : "Diarsipkan";
             setFeedback({
                 type: "success",
-                message: `Status fakultas ${archiveTarget.name} diubah menjadi ${nextStatus}.`,
+                message: `Status fakultas ${archiveTarget.name} diubah menjadi ${statusLabel}.`,
             });
             setArchiveTarget(null);
             router.refresh();
@@ -84,56 +87,93 @@ export function FacultiesClient({ initialItems }) {
     return (<div className="space-y-4">
       {feedback ? <FeedbackAlert type={feedback.type} message={feedback.message}/> : null}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#64748B]"/>
-          <Input placeholder="Cari kode atau nama fakultas..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9"/>
-        </div>
-        <Button onClick={() => {
+      <TableToolbar
+        action={
+          <Button onClick={() => {
             setCode("");
             setName("");
             setEditTarget(null);
             setCreateOpen(true);
-        }}>
-          <Plus className="h-4 w-4"/>
-          Tambah Fakultas
-        </Button>
-      </div>
+          }}>
+            <Plus className="h-4 w-4"/>
+            Tambah Fakultas
+          </Button>
+        }
+      >
+        <SearchInput value={search} onChange={setSearch} placeholder="Cari kode atau nama fakultas..." className="w-full sm:max-w-xs"/>
+      </TableToolbar>
 
-      {filtered.length === 0 ? (<EmptyState title="Belum ada data fakultas" description="Tambahkan fakultas terlebih dahulu sebelum membuat program studi."/>) : (<Card>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Kode</TableHead>
-                <TableHead>Nama Fakultas</TableHead>
-                <TableHead>Jumlah Prodi</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Aksi</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.map((f) => (<TableRow key={f.id}>
-                  <TableCell className="font-semibold">{f.code}</TableCell>
-                  <TableCell>{f.name}</TableCell>
-                  <TableCell>{f.program_count}</TableCell>
-                  <TableCell>
-                    <StatusBadge status={f.status}/>
-                  </TableCell>
-                  <TableCell className="text-right space-x-2">
+      {filtered.length === 0 ? (<EmptyState title={search ? "Fakultas tidak ditemukan" : "Belum ada data fakultas"} description={search ? `Tidak ada fakultas yang cocok dengan "${search}".` : "Tambahkan fakultas terlebih dahulu sebelum membuat program studi."} action={search ? (<Button variant="outline" size="sm" onClick={() => setSearch("")}>Reset Pencarian</Button>) : null}/>) : (<Card>
+          <TableMobileList>
+            {filtered.map((f) => (
+              <TableMobileCard
+                key={f.id}
+                title={f.name}
+                subtitle={`Kode ${f.code} • ${f.program_count} program studi`}
+                badge={<StatusBadge status={f.status}/>}
+                actions={
+                  <>
                     <Button size="sm" variant="outline" onClick={() => {
-                    setEditTarget(f);
-                    setCode(f.code);
-                    setName(f.name);
-                }}>
+                      setEditTarget(f);
+                      setCode(f.code);
+                      setName(f.name);
+                    }}>
                       Ubah
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => setArchiveTarget(f)}>
                       {f.status === "ACTIVE" ? "Arsipkan" : "Aktifkan"}
                     </Button>
-                  </TableCell>
-                </TableRow>))}
-            </TableBody>
-          </Table>
+                  </>
+                }
+              />
+            ))}
+          </TableMobileList>
+          <div className="hidden sm:block">
+            <Table fixed>
+              <TableColGroup
+                columns={[
+                  { className: "w-[13%]" },
+                  { className: "w-[40%] xl:w-[42%]" },
+                  { className: "w-[12%]" },
+                  { className: "w-[13%]" },
+                  { className: "w-[22%] xl:w-[20%]" },
+                ]}
+              />
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Kode</TableHead>
+                  <TableHead>Nama Fakultas</TableHead>
+                  <TableHead>Prodi</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Aksi</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filtered.map((f) => (<TableRow key={f.id}>
+                    <TableCell className="whitespace-nowrap font-semibold text-[#172033]">{f.code}</TableCell>
+                    <TableCell>
+                      <TableTwoLineCell primary={f.name}/>
+                    </TableCell>
+                    <TableCell className="tabular-nums text-[#475569]">{f.program_count}</TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      <StatusBadge status={f.status}/>
+                    </TableCell>
+                    <TableActionsCell>
+                      <Button size="sm" variant="outline" onClick={() => {
+                        setEditTarget(f);
+                        setCode(f.code);
+                        setName(f.name);
+                      }}>
+                        Ubah
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => setArchiveTarget(f)}>
+                        {f.status === "ACTIVE" ? "Arsipkan" : "Aktifkan"}
+                      </Button>
+                    </TableActionsCell>
+                  </TableRow>))}
+              </TableBody>
+            </Table>
+          </div>
         </Card>)}
 
       <Modal open={createOpen || Boolean(editTarget)} onClose={() => {
