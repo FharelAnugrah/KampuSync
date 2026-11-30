@@ -11,7 +11,7 @@ Sistem Informasi Manajemen Akademik Terintegrasi berbasis **Next.js App Router +
 ## Menjalankan Proyek
 
 ### 1. Siapkan PostgreSQL Lokal
-Buat database `kampusync` di PostgreSQL lokal (misalnya melalui pgAdmin), lalu salin `.env.example` ke `.env.local` dan sesuaikan `DATABASE_URL` dengan username dan password PostgreSQL Anda.
+Buat database `kampusync_db` di PostgreSQL lokal (misalnya melalui pgAdmin), lalu salin `.env.example` ke `.env.local` dan sesuaikan `DATABASE_URL` dengan username dan password PostgreSQL Anda (encode karakter khusus pada password seperti `@` menjadi `%40`).
 
 ### 2. Jalankan Migrasi & Seed Data Demo
 Anda dapat menjalankan skrip migrasi & seed lewat terminal:
