@@ -1,18 +1,20 @@
 "use client";
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Search } from "lucide-react";
+import { Plus } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 import { formatDayName, formatTimeRange } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, Label, Select } from "@/components/ui/form-controls";
+import { SearchInput, useDebouncedValue } from "@/components/ui/search-input";
 import { Modal } from "@/components/ui/dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableColGroup, TableHead, TableHeader, TableMobileCard, TableMobileList, TableRow, TableToolbar, TableTwoLineCell } from "@/components/ui/table";
 import { EmptyState, FeedbackAlert, StatusBadge } from "@/components/ui/feedback";
 export function ClassesClient({ initialItems, courses, lecturers, periods, }) {
     const router = useRouter();
     const [search, setSearch] = React.useState("");
+    const debouncedSearch = useDebouncedValue(search, 350);
     const [open, setOpen] = React.useState(false);
     const activePeriod = periods.find((p) => p.is_active) ?? periods[0];
     const [courseId, setCourseId] = React.useState(courses[0]?.id ?? "");
@@ -23,13 +25,13 @@ export function ClassesClient({ initialItems, courses, lecturers, periods, }) {
     const [loading, setLoading] = React.useState(false);
     const [feedback, setFeedback] = React.useState(null);
     const filtered = React.useMemo(() => {
-        const q = search.trim().toLowerCase();
+        const q = debouncedSearch.trim().toLowerCase();
         if (!q)
             return initialItems;
         return initialItems.filter((c) => c.course_code.toLowerCase().includes(q) ||
             c.course_name.toLowerCase().includes(q) ||
             c.lecturer_name.toLowerCase().includes(q));
-    }, [initialItems, search]);
+    }, [initialItems, debouncedSearch]);
     async function handleCreate(e) {
         e.preventDefault();
         setLoading(true);
@@ -59,51 +61,83 @@ export function ClassesClient({ initialItems, courses, lecturers, periods, }) {
     return (<div className="space-y-4">
       {feedback ? <FeedbackAlert type={feedback.type} message={feedback.message}/> : null}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#64748B]"/>
-          <Input placeholder="Cari mata kuliah atau dosen..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9"/>
-        </div>
-        <Button onClick={() => setOpen(true)}>
-          <Plus className="h-4 w-4"/>
-          Buka Kelas Baru
-        </Button>
-      </div>
+      <TableToolbar
+        action={
+          <Button onClick={() => setOpen(true)}>
+            <Plus className="h-4 w-4"/>
+            Buka Kelas Baru
+          </Button>
+        }
+      >
+        <SearchInput value={search} onChange={setSearch} placeholder="Cari mata kuliah atau dosen..." className="w-full sm:max-w-xs"/>
+      </TableToolbar>
 
-      {filtered.length === 0 ? (<EmptyState title="Belum ada kelas dibuka" description="Buka kelas dari mata kuliah pada periode aktif."/>) : (<Card>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Mata Kuliah</TableHead>
-                <TableHead>Kelas</TableHead>
-                <TableHead>Periode</TableHead>
-                <TableHead>Dosen Pengampu</TableHead>
-                <TableHead>Jadwal</TableHead>
-                <TableHead>Peserta</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.map((c) => (<TableRow key={c.id}>
-                  <TableCell>
-                    <div>
-                      <p className="font-semibold">{c.course_code} — {c.course_name}</p>
-                      <p className="text-xs text-[#64748B]">{c.credits} SKS • {c.study_program_name}</p>
-                    </div>
-                  </TableCell>
-                  <TableCell className="font-semibold">{c.class_code}</TableCell>
-                  <TableCell className="text-xs">{c.period_name}</TableCell>
-                  <TableCell>{c.lecturer_name}</TableCell>
-                  <TableCell className="text-xs text-[#475569]">
-                    {c.schedules.length === 0 ? (<span className="text-[#B7791F]">Belum dijadwalkan</span>) : (c.schedules.map((s) => (<div key={s.id}>
-                          {formatDayName(s.dayOfWeek)} {formatTimeRange(s.startTime, s.endTime)} ({s.room})
-                        </div>)))}
-                  </TableCell>
-                  <TableCell>{c.enrolled_count}/{c.capacity}</TableCell>
-                  <TableCell><StatusBadge status={c.status}/></TableCell>
-                </TableRow>))}
-            </TableBody>
-          </Table>
+      {filtered.length === 0 ? (<EmptyState title={search ? "Kelas tidak ditemukan" : "Belum ada kelas dibuka"} description={search ? `Tidak ada kelas yang cocok dengan "${search}".` : "Buka kelas dari mata kuliah pada periode aktif."} action={search ? (<Button variant="outline" size="sm" onClick={() => setSearch("")}>Reset Pencarian</Button>) : null}/>) : (<Card>
+          <TableMobileList>
+            {filtered.map((c) => (
+              <TableMobileCard
+                key={c.id}
+                title={`${c.course_code}-${c.class_code} • ${c.course_name}`}
+                subtitle={`${c.credits} SKS • ${c.study_program_name}`}
+                badge={<StatusBadge status={c.status}/>}
+                meta={
+                  <>
+                    <p>Dosen: {c.lecturer_name} • Peserta: {c.enrolled_count}/{c.capacity}</p>
+                    <p>
+                      Jadwal: {c.schedules.length === 0 ? "Belum dijadwalkan" : c.schedules.map((s) => `${formatDayName(s.dayOfWeek)} ${formatTimeRange(s.startTime, s.endTime)} (${s.room})`).join("; ")}
+                    </p>
+                  </>
+                }
+              />
+            ))}
+          </TableMobileList>
+          <div className="hidden sm:block">
+            <Table fixed>
+              <TableColGroup
+                columns={[
+                  { className: "w-[27%]" },
+                  { className: "hidden md:table-column md:w-[14%]" },
+                  { className: "hidden lg:table-column lg:w-[18%]" },
+                  { className: "w-[21%]" },
+                  { className: "w-[10%]" },
+                  { className: "w-[10%]" },
+                ]}
+              />
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Mata Kuliah & Kelas</TableHead>
+                  <TableHead className="hidden md:table-cell">Periode</TableHead>
+                  <TableHead className="hidden lg:table-cell">Dosen Pengampu</TableHead>
+                  <TableHead>Jadwal</TableHead>
+                  <TableHead>Peserta</TableHead>
+                  <TableHead>Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filtered.map((c) => (<TableRow key={c.id}>
+                    <TableCell>
+                      <TableTwoLineCell
+                        primary={`${c.course_code}-${c.class_code} • ${c.course_name}`}
+                        primaryTitle={`${c.course_code}-${c.class_code} ${c.course_name}`}
+                        secondary={`${c.credits} SKS • ${c.study_program_name}`}
+                        secondaryTitle={c.study_program_name}
+                      />
+                    </TableCell>
+                    <TableCell className="hidden truncate whitespace-nowrap text-xs text-[#475569] md:table-cell" title={c.period_name}>{c.period_name}</TableCell>
+                    <TableCell className="hidden lg:table-cell">
+                      <span className="line-clamp-2 leading-snug text-[#172033]" title={c.lecturer_name}>{c.lecturer_name}</span>
+                    </TableCell>
+                    <TableCell className="text-xs text-[#475569]">
+                      {c.schedules.length === 0 ? (<span className="text-[#B7791F]">Belum dijadwalkan</span>) : (<div className="space-y-0.5">{c.schedules.map((s) => (<p key={s.id} className="truncate" title={`${formatDayName(s.dayOfWeek)} ${formatTimeRange(s.startTime, s.endTime)} (${s.room})`}>
+                            {formatDayName(s.dayOfWeek)}, {formatTimeRange(s.startTime, s.endTime)} ({s.room})
+                          </p>))}</div>)}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap font-medium tabular-nums">{c.enrolled_count}/{c.capacity}</TableCell>
+                    <TableCell className="whitespace-nowrap"><StatusBadge status={c.status}/></TableCell>
+                  </TableRow>))}
+              </TableBody>
+            </Table>
+          </div>
         </Card>)}
 
       <Modal open={open} onClose={() => setOpen(false)} title="Buka Kelas Perkuliahan">
@@ -117,7 +151,7 @@ export function ClassesClient({ initialItems, courses, lecturers, periods, }) {
           <div className="space-y-1.5">
             <Label htmlFor="cls-course" required>Mata Kuliah</Label>
             <Select id="cls-course" value={courseId} onChange={(e) => setCourseId(e.target.value)}>
-              {courses.map((c) => (<option key={c.id} value={c.id}>{c.code} — {c.name} ({c.credits} SKS)</option>))}
+              {courses.map((c) => (<option key={c.id} value={c.id}>{c.code}: {c.name} ({c.credits} SKS)</option>))}
             </Select>
           </div>
           <div className="space-y-1.5">

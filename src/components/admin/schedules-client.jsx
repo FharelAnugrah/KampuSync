@@ -70,7 +70,7 @@ export function SchedulesClient({ classes }) {
               <Label htmlFor="sch-class" required>Kelas</Label>
               <Select id="sch-class" value={classOfferingId} onChange={(e) => setClassOfferingId(e.target.value)}>
                 {classes.map((c) => (<option key={c.id} value={c.id}>
-                    {c.course_code}-{c.class_code} ({c.course_name}) — {c.period_name}
+                    {c.course_code}-{c.class_code}: {c.course_name} ({c.period_name})
                   </option>))}
               </Select>
             </div>
@@ -109,18 +109,18 @@ export function SchedulesClient({ classes }) {
         <CardContent className="divide-y divide-[#E2E8F0]">
           {classes.map((c) => (<div key={c.id} className="py-3.5 first:pt-0 last:pb-0">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="font-semibold text-[#172033]">
+                <p className="min-w-0 font-semibold text-[#172033]">
                   {c.course_code}-{c.class_code} • {c.course_name}
                 </p>
-                <span className="text-xs text-[#64748B]">{c.lecturer_name} • {c.period_name}</span>
+                <span className="shrink-0 text-xs text-[#64748B]">{c.lecturer_name} • {c.period_name}</span>
               </div>
               {c.schedules.length === 0 ? (<p className="mt-1 text-xs text-[#B7791F]">Belum memiliki jadwal.</p>) : (<ul className="mt-2 space-y-1.5">
-                  {c.schedules.map((s) => (<li key={s.id} className="flex items-center justify-between rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs">
-                      <span>
+                  {c.schedules.map((s) => (<li key={s.id} className="flex items-center justify-between gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs">
+                      <span className="min-w-0 truncate" title={`${formatDayName(s.dayOfWeek)}, ${formatTimeRange(s.startTime, s.endTime)} • ${s.room}`}>
                         <strong>{formatDayName(s.dayOfWeek)}</strong>,{" "}
                         {formatTimeRange(s.startTime, s.endTime)} • {s.room}
                       </span>
-                      <button type="button" onClick={() => handleDelete(s.id)} aria-label="Hapus slot jadwal" className="rounded p-1 text-[#C53030] hover:bg-[#FEF2F2] cursor-pointer">
+                      <button type="button" onClick={() => handleDelete(s.id)} aria-label="Hapus slot jadwal" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#C53030] transition-colors hover:bg-[#FEF2F2] cursor-pointer">
                         <Trash2 className="h-3.5 w-3.5"/>
                       </button>
                     </li>))}
