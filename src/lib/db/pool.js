@@ -1,26 +1,47 @@
 import { Pool } from "pg";
-function createPool() {
-    const connectionString = process.env.DATABASE_URL;
-    if (!connectionString) {
-        throw new Error("DATABASE_URL is not set. Configure it in .env.local (see .env.example).");
-    }
-    const pool = new Pool({
-        connectionString,
-        max: 10,
-        idleTimeoutMillis: 30_000,
-        connectionTimeoutMillis: 5_000,
-    });
+import { createPoolConfig, describeDatabaseError, getDatabaseUrl } from "./config.js";
+
+function createPool(connectionString) {
+    const pool = new Pool(createPoolConfig(connectionString));
     pool.on("error", (error) => {
-        console.error("Unexpected PostgreSQL pool error:", error);
+        const info = describeDatabaseError(error);
+        console.error("Unexpected PostgreSQL pool error:", info.isConnectionError ? `${info.code}: ${info.hint}` : error);
     });
     return pool;
 }
+
+/**
+ * Returns a singleton PostgreSQL connection pool, recreating it automatically if DATABASE_URL changes.
+ */
 export function getPool() {
-    if (!globalThis.__kampusyncPool) {
-        globalThis.__kampusyncPool = createPool();
+    const connectionString = getDatabaseUrl();
+    if (!globalThis.__kampusyncPool || globalThis.__kampusyncPoolUrl !== connectionString) {
+        if (globalThis.__kampusyncPool) {
+            globalThis.__kampusyncPool.end().catch(() => {});
+        }
+        globalThis.__kampusyncPool = createPool(connectionString);
+        globalThis.__kampusyncPoolUrl = connectionString;
     }
     return globalThis.__kampusyncPool;
 }
+
+/**
+ * Executes a parameterized SQL query using the shared PostgreSQL pool.
+ */
 export async function query(text, params = []) {
     return getPool().query(text, params);
+}
+
+/**
+ * Verifies live PostgreSQL connectivity and returns safe database health metadata.
+ */
+export async function checkDatabaseConnection() {
+    const startedAt = Date.now();
+    const res = await query("SELECT current_database() AS database, now()::text AS server_time");
+    return {
+        connected: true,
+        database: res.rows[0]?.database ?? null,
+        serverTime: res.rows[0]?.server_time ?? null,
+        latencyMs: Date.now() - startedAt,
+    };
 }

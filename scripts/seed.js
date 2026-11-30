@@ -1,35 +1,12 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { Pool } from "pg";
 import { hashPassword } from "../src/lib/auth/password.js";
-function loadEnvFile(filename) {
-    const filepath = join(process.cwd(), filename);
-    if (!existsSync(filepath))
-        return;
-    const lines = readFileSync(filepath, "utf-8").split(/\r?\n/);
-    for (const line of lines) {
-        const trimmed = line.trim();
-        if (!trimmed || trimmed.startsWith("#"))
-            continue;
-        const eqIndex = trimmed.indexOf("=");
-        if (eqIndex <= 0)
-            continue;
-        const key = trimmed.slice(0, eqIndex).trim();
-        const val = trimmed.slice(eqIndex + 1).trim().replace(/^["']|["']$/g, "");
-        if (!process.env[key]) {
-            process.env[key] = val;
-        }
-    }
-}
+import { createPoolConfig, describeDatabaseError, getDatabaseUrl } from "../src/lib/db/config.js";
+import { loadLocalEnv } from "./env.js";
+
 async function run() {
-    loadEnvFile(".env.local");
-    loadEnvFile(".env");
-    const connectionString = process.env.DATABASE_URL;
-    if (!connectionString) {
-        console.error("Error: DATABASE_URL is not configured.");
-        process.exit(1);
-    }
-    const pool = new Pool({ connectionString });
+    loadLocalEnv();
+    const connectionString = getDatabaseUrl();
+    const pool = new Pool(createPoolConfig(connectionString, { max: 2 }));
     const client = await pool.connect();
     try {
         await client.query("BEGIN");
@@ -251,6 +228,15 @@ async function run() {
     }
 }
 run().catch((err) => {
-    console.error("Seed failed:", err);
+    const info = describeDatabaseError(err);
+    if (info.isConnectionError) {
+        console.error(`Seed failed [${info.code}]: ${info.userMessage}`);
+        if (info.hint) {
+            console.error(`Hint: ${info.hint}`);
+        }
+    }
+    else {
+        console.error("Seed failed:", err);
+    }
     process.exit(1);
 });
