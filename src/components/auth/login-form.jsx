@@ -1,10 +1,11 @@
 "use client";
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Eye, EyeOff, GraduationCap, Loader2, Lock, User } from "lucide-react";
+import { AlertTriangle, Eye, EyeOff, Loader2, Lock, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/form-controls";
 import { FeedbackAlert } from "@/components/ui/feedback";
+import { KampusyncLogo } from "@/components/shared/kampusync-logo";
 import { cn } from "@/lib/utils";
 
 export function LoginForm() {
@@ -62,9 +63,7 @@ export function LoginForm() {
   return (
     <div className="portal-page-enter w-full max-w-md">
       <div className="mb-6 flex flex-col items-center text-center">
-        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#2457A6] text-white shadow-sm">
-          <GraduationCap className="h-7 w-7" aria-hidden="true" />
-        </div>
+        <KampusyncLogo size="md" priority className="mb-4 items-center" />
         <h1 className="text-2xl font-bold tracking-tight text-[#172033]">
           Masuk ke Kampusync
         </h1>
@@ -76,7 +75,7 @@ export function LoginForm() {
       <div
         className={cn(
           "rounded-2xl border bg-white p-6 shadow-sm transition-colors duration-300 sm:p-8",
-          demoFlash ? "border-[#2457A6] ring-2 ring-[#2457A6]/15" : "border-[#E2E8F0]"
+          demoFlash ? "border-primary ring-2 ring-primary/15" : "border-[#E2E8F0]"
         )}
       >
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -182,7 +181,7 @@ export function LoginForm() {
               <button
                 type="button"
                 onClick={() => fillDemoAccount("admin@kampusync.ac.id")}
-                className="text-[#2457A6] underline-offset-2 hover:underline"
+                className="text-primary underline-offset-2 hover:underline"
               >
                 admin@kampusync.ac.id
               </button>
@@ -192,7 +191,7 @@ export function LoginForm() {
               <button
                 type="button"
                 onClick={() => fillDemoAccount("ahmad.fauzi@kampusync.ac.id")}
-                className="text-[#2457A6] underline-offset-2 hover:underline"
+                className="text-primary underline-offset-2 hover:underline"
               >
                 ahmad.fauzi@kampusync.ac.id
               </button>
@@ -202,7 +201,7 @@ export function LoginForm() {
               <button
                 type="button"
                 onClick={() => fillDemoAccount("2024101001")}
-                className="text-[#2457A6] underline-offset-2 hover:underline"
+                className="text-primary underline-offset-2 hover:underline"
               >
                 2024101001 (Nadia Putri)
               </button>
