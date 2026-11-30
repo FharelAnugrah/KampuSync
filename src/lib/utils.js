@@ -16,14 +16,14 @@ export function formatDayName(day) {
     return names[day] ?? `Hari ${day}`;
 }
 export function formatTimeRange(start, end) {
-    return `${start.slice(0, 5)} – ${end.slice(0, 5)}`;
+    return `${start.slice(0, 5)} - ${end.slice(0, 5)}`;
 }
 export function formatDateTimeID(value) {
     if (!value)
-        return "—";
+        return "Belum tersedia";
     const d = typeof value === "string" ? new Date(value) : value;
     if (Number.isNaN(d.getTime()))
-        return "—";
+        return "Belum tersedia";
     return new Intl.DateTimeFormat("id-ID", {
         dateStyle: "medium",
         timeStyle: "short",
@@ -32,10 +32,10 @@ export function formatDateTimeID(value) {
 }
 export function formatDateID(value) {
     if (!value)
-        return "—";
+        return "Belum tersedia";
     const d = typeof value === "string" ? new Date(value) : value;
     if (Number.isNaN(d.getTime()))
-        return "—";
+        return "Belum tersedia";
     return new Intl.DateTimeFormat("id-ID", {
         dateStyle: "medium",
         timeZone: "Asia/Makassar",
