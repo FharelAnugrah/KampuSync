@@ -5,9 +5,9 @@ export function Card({ className, interactive = false, ...props }) {
   return (
     <div
       className={cn(
-        "rounded-xl border border-[#E2E8F0] bg-white text-[#172033] shadow-xs",
+        "overflow-hidden rounded-xl border border-[#E2E8F0] bg-white text-[#172033] shadow-xs",
         interactive &&
-          "interactive-tile hover:border-[#2457A6]/35 hover:shadow-md",
+          "interactive-tile hover:border-primary/35 hover:shadow-md",
         className
       )}
       {...props}

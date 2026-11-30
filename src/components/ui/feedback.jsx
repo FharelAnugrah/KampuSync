@@ -31,24 +31,29 @@ export function StatCard({ title, value, subtitle, icon, className }) {
   return (
     <Card
       className={cn(
-        "group overflow-hidden transition-[border-color,box-shadow] duration-150 hover:border-[#CBD5E1] hover:shadow-sm",
+        "group h-full transition-[border-color,box-shadow] duration-150 hover:border-[#CBD5E1] hover:shadow-sm",
         className
       )}
     >
-      <CardContent className="flex items-start justify-between gap-3 p-5">
-        <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-[#64748B]">
+      <CardContent className="flex h-full items-start justify-between gap-3 p-5">
+        <div className="min-w-0 flex-1">
+          <p
+            title={title}
+            className="truncate text-xs font-medium uppercase tracking-wide text-[#64748B]"
+          >
             {title}
           </p>
-          <p className="mt-1.5 text-2xl font-bold tracking-tight text-[#172033]">
+          <p className="mt-1.5 text-2xl font-bold leading-tight tracking-tight tabular-nums text-[#172033]">
             {value}
           </p>
           {subtitle ? (
-            <p className="mt-1 text-xs text-[#64748B]">{subtitle}</p>
+            <p title={subtitle} className="mt-1 truncate text-xs text-[#64748B]">
+              {subtitle}
+            </p>
           ) : null}
         </div>
         {icon ? (
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#2457A6] transition-transform duration-150 motion-safe:group-hover:scale-105">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-light text-primary transition-transform duration-150 motion-safe:group-hover:scale-105">
             {icon}
           </div>
         ) : null}
@@ -77,7 +82,7 @@ export function FeedbackAlert({ type, message, onDismiss }) {
     success: "border-[#BBF7D0] bg-[#F0FDF4] text-[#16803D]",
     error: "border-[#FECACA] bg-[#FEF2F2] text-[#C53030]",
     warning: "border-[#FDE68A] bg-[#FFFBEB] text-[#B7791F]",
-    info: "border-[#BFDBFE] bg-[#EFF6FF] text-[#2457A6]",
+    info: "border-primary-border bg-primary-light text-primary",
   }[type];
 
   return (

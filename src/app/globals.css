@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --color-primary: #2457A6;
-  --color-primary-dark: #183F7A;
+  --color-primary: #022270;
+  --color-primary-hover: #011A59;
+  --color-primary-active: #011342;
+  --color-primary-dark: #011A59;
+  --color-primary-deep: #011342;
+  --color-primary-light: #EBF0FA;
+  --color-primary-soft: #DCE4F5;
+  --color-primary-border: #B8C7E8;
+  --color-primary-tint: #A8BDE9;
   --color-background: #F6F8FB;
   --color-surface: #FFFFFF;
   --color-text-primary: #172033;
@@ -11,12 +18,19 @@
   --color-success: #16803D;
   --color-warning: #B7791F;
   --color-danger: #C53030;
-  --color-info: #2563EB;
+  --color-info: #022270;
 }
 
 @theme inline {
   --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-active: var(--color-primary-active);
   --color-primary-dark: var(--color-primary-dark);
+  --color-primary-deep: var(--color-primary-deep);
+  --color-primary-light: var(--color-primary-light);
+  --color-primary-soft: var(--color-primary-soft);
+  --color-primary-border: var(--color-primary-border);
+  --color-primary-tint: var(--color-primary-tint);
   --color-background: var(--color-background);
   --color-surface: var(--color-surface);
   --color-foreground: var(--color-text-primary);
@@ -27,6 +41,12 @@
   --color-danger: var(--color-danger);
   --color-info: var(--color-info);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 html,
@@ -295,5 +315,61 @@ body {
   }
   .print-only {
     display: block !important;
+  }
+}
+
+/* CTA digital network ambient background glows */
+@keyframes ctaAmbientDriftA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(42px, -24px, 0) scale(1.1);
+    opacity: 0.95;
+  }
+}
+
+@keyframes ctaAmbientDriftB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translate3d(-46px, 28px, 0) scale(1.12);
+    opacity: 0.85;
+  }
+}
+
+@keyframes ctaGradientShift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.cta-animated-surface {
+  background: linear-gradient(135deg, #01113b 0%, #022270 46%, #073399 78%, #011852 100%);
+  background-size: 200% 200%;
+  animation: ctaGradientShift 18s ease-in-out infinite;
+}
+
+.cta-glow-a {
+  animation: ctaAmbientDriftA 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.cta-glow-b {
+  animation: ctaAmbientDriftB 20s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-animated-surface,
+  .cta-glow-a,
+  .cta-glow-b {
+    animation: none !important;
   }
 }
