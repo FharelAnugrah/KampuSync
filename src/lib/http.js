@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
+import { describeDatabaseError } from "@/lib/db/config";
+
 export class AppError extends Error {
     statusCode;
     code;
@@ -28,6 +30,15 @@ export function jsonError(error) {
                 message: i.message,
             })),
         }, { status: 400 });
+    }
+    const dbError = describeDatabaseError(error);
+    if (dbError.isConnectionError) {
+        console.error(`Database connection error [${dbError.code}]: ${dbError.hint}`);
+        return NextResponse.json({
+            ok: false,
+            error: dbError.userMessage,
+            code: "DATABASE_CONNECTION_ERROR",
+        }, { status: 503 });
     }
     console.error("Unhandled API error:", error);
     return NextResponse.json({ ok: false, error: "Terjadi kesalahan internal server.", code: "INTERNAL_ERROR" }, { status: 500 });
