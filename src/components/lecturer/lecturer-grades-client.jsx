@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input, Label, Select } from "@/components/ui/form-controls";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { PaginationControls, usePagination } from "@/components/ui/pagination";
 import { EmptyState, FeedbackAlert, StatusBadge } from "@/components/ui/feedback";
 export function LecturerGradesClient({ classes, selectedClassId, initialComponents, initialStudents, }) {
     const router = useRouter();
@@ -33,6 +34,7 @@ export function LecturerGradesClient({ classes, selectedClassId, initialComponen
     const [publishConfirm, setPublishConfirm] = React.useState(null);
     const [loading, setLoading] = React.useState(false);
     const [feedback, setFeedback] = React.useState(null);
+    const studentsPagination = usePagination(initialStudents, 10);
     const totalWeight = components.reduce((acc, c) => acc + (Number(c.weight) || 0), 0);
     const hasPublished = initialStudents.some((s) => s.publicationStatus === "PUBLISHED");
     const isLocked = initialStudents.some((s) => s.publicationStatus === "LOCKED");
@@ -201,7 +203,7 @@ export function LecturerGradesClient({ classes, selectedClassId, initialComponen
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {initialStudents.map((s) => {
+                {studentsPagination.pagedItems.map((s) => {
                 const preview = initialComponents.reduce((acc, c) => {
                     const v = Number(scoresByStudent[s.studentId]?.[c.id] ?? 0);
                     return acc + (v * c.weight) / 100;
@@ -234,6 +236,9 @@ export function LecturerGradesClient({ classes, selectedClassId, initialComponen
               </TableBody>
             </Table>)}
         </CardContent>
+        {initialComponents.length > 0 && initialStudents.length > 0 ? (
+          <PaginationControls pagination={studentsPagination} itemLabel="mahasiswa"/>
+        ) : null}
       </Card>
 
       <ConfirmDialog open={Boolean(publishConfirm)} onClose={() => setPublishConfirm(null)} onConfirm={() => handlePublish(publishConfirm === "lock")} loading={loading} title={publishConfirm === "lock" ? "Terbitkan & Kunci Nilai?" : "Terbitkan Nilai ke Mahasiswa?"} description={publishConfirm === "lock"

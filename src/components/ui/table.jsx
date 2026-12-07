@@ -176,9 +176,15 @@ export function TablePagination({
     disabled = false,
     onPrev,
     onNext,
+    className,
 }) {
     return (
-        <div className="flex flex-col items-center justify-between gap-2 border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-xs text-[#64748B] sm:flex-row sm:px-5">
+        <div
+            className={cn(
+                "flex flex-col items-center justify-between gap-2 border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-xs text-[#64748B] sm:flex-row sm:px-5",
+                className
+            )}
+        >
             <span>
                 Menampilkan {showingCount} dari {totalCount} {itemLabel} (Halaman {page} dari {totalPages})
             </span>

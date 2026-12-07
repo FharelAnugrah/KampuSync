@@ -8,10 +8,12 @@ import { formatDateTimeID } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { PaginationControls, usePagination } from "@/components/ui/pagination";
 import { EmptyState, FeedbackAlert } from "@/components/ui/feedback";
 
 export function NotificationsClient({ items }) {
   const router = useRouter();
+  const pagination = usePagination(items, 10);
   const [loading, setLoading] = React.useState(false);
   const [feedback, setFeedback] = React.useState(null);
 
@@ -65,7 +67,7 @@ export function NotificationsClient({ items }) {
       </div>
 
       <div className="space-y-2.5">
-        {items.map((n) => (
+        {pagination.pagedItems.map((n) => (
           <Card
             key={n.id}
             interactive
@@ -103,6 +105,12 @@ export function NotificationsClient({ items }) {
           </Card>
         ))}
       </div>
+
+      <PaginationControls
+        pagination={pagination}
+        itemLabel="notifikasi"
+        className="rounded-xl border border-[#E2E8F0]"
+      />
     </div>
   );
 }

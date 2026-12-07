@@ -9,6 +9,7 @@ import { Input, Label } from "@/components/ui/form-controls";
 import { SearchInput, useDebouncedValue } from "@/components/ui/search-input";
 import { ConfirmDialog, Modal } from "@/components/ui/dialog";
 import { Table, TableActionsCell, TableBody, TableCell, TableColGroup, TableHead, TableHeader, TableMobileCard, TableMobileList, TableRow, TableToolbar, TableTwoLineCell } from "@/components/ui/table";
+import { PaginationControls, usePagination } from "@/components/ui/pagination";
 import { EmptyState, FeedbackAlert, StatusBadge } from "@/components/ui/feedback";
 export function LecturersClient({ initialItems }) {
     const router = useRouter();
@@ -32,6 +33,7 @@ export function LecturersClient({ initialItems }) {
             l.full_name.toLowerCase().includes(q) ||
             l.email.toLowerCase().includes(q));
     }, [initialItems, debouncedSearch]);
+    const pagination = usePagination(filtered, 10);
     async function handleSave(e) {
         e.preventDefault();
         setLoading(true);
@@ -101,12 +103,15 @@ export function LecturersClient({ initialItems }) {
           </Button>
         }
       >
-        <SearchInput value={search} onChange={setSearch} placeholder="Cari NIDN, nama, atau email..." className="w-full sm:max-w-xs"/>
+        <SearchInput value={search} onChange={(val) => {
+            setSearch(val);
+            pagination.resetPage();
+        }} placeholder="Cari NIDN, nama, atau email..." className="w-full sm:max-w-xs"/>
       </TableToolbar>
 
       {filtered.length === 0 ? (<EmptyState title={search ? "Dosen tidak ditemukan" : "Belum ada data dosen"} description={search ? `Tidak ada dosen yang cocok dengan "${search}".` : "Tambahkan dosen untuk pengampuan kelas dan perwalian."} action={search ? (<Button variant="outline" size="sm" onClick={() => setSearch("")}>Reset Pencarian</Button>) : null}/>) : (<Card>
           <TableMobileList>
-            {filtered.map((l) => (
+            {pagination.pagedItems.map((l) => (
               <TableMobileCard
                 key={l.id}
                 title={l.full_name}
@@ -152,7 +157,7 @@ export function LecturersClient({ initialItems }) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filtered.map((l) => (<TableRow key={l.id}>
+                {pagination.pagedItems.map((l) => (<TableRow key={l.id}>
                     <TableCell className="whitespace-nowrap font-semibold tabular-nums">
                       {l.nidn ?? <span className="text-xs font-normal text-[#64748B]">Belum diisi</span>}
                     </TableCell>
@@ -183,6 +188,7 @@ export function LecturersClient({ initialItems }) {
               </TableBody>
             </Table>
           </div>
+          <PaginationControls pagination={pagination} itemLabel="dosen"/>
         </Card>)}
 
       <Modal open={createOpen || Boolean(editTarget)} onClose={() => {

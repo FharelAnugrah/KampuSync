@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/form-controls";
+import { PaginationControls, usePagination } from "@/components/ui/pagination";
 import { FeedbackAlert, StatusBadge } from "@/components/ui/feedback";
 
 export function KrsClient({
@@ -50,6 +51,8 @@ export function KrsClient({
         o.lecturer_name.toLowerCase().includes(q)
     );
   }, [offerings, search]);
+
+  const pagination = usePagination(filteredOfferings, 10);
 
   function getConflictReason(candidate) {
     if (selectedIds.includes(candidate.id)) return null;
@@ -196,13 +199,19 @@ export function KrsClient({
               placeholder="Cari kode, nama mata kuliah, atau dosen..."
               aria-label="Cari mata kuliah"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                pagination.resetPage();
+              }}
               className="bg-white pl-9 pr-9"
             />
             {search ? (
               <button
                 type="button"
-                onClick={() => setSearch("")}
+                onClick={() => {
+                  setSearch("");
+                  pagination.resetPage();
+                }}
                 aria-label="Hapus pencarian"
                 className="absolute right-2.5 top-2 rounded p-1 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#172033]"
               >
@@ -219,7 +228,7 @@ export function KrsClient({
                 </CardContent>
               </Card>
             ) : (
-              filteredOfferings.map((o) => {
+              pagination.pagedItems.map((o) => {
                 const selected = selectedIds.includes(o.id);
                 const issue = getConflictReason(o);
                 return (
@@ -298,6 +307,12 @@ export function KrsClient({
               })
             )}
           </div>
+
+          <PaginationControls
+            pagination={pagination}
+            itemLabel="kelas"
+            className="rounded-xl border border-[#E2E8F0]"
+          />
         </div>
 
         <div className="space-y-4">

@@ -7,9 +7,13 @@ import { formatDayName, formatTimeRange } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Select } from "@/components/ui/form-controls";
+import { SearchInput, useDebouncedValue } from "@/components/ui/search-input";
+import { PaginationControls, usePagination } from "@/components/ui/pagination";
 import { FeedbackAlert } from "@/components/ui/feedback";
 export function SchedulesClient({ classes }) {
     const router = useRouter();
+    const [search, setSearch] = React.useState("");
+    const debouncedSearch = useDebouncedValue(search, 350);
     const [classOfferingId, setClassOfferingId] = React.useState(classes[0]?.id ?? "");
     const [dayOfWeek, setDayOfWeek] = React.useState("1");
     const [startTime, setStartTime] = React.useState("08:00");
@@ -17,6 +21,15 @@ export function SchedulesClient({ classes }) {
     const [room, setRoom] = React.useState("");
     const [loading, setLoading] = React.useState(false);
     const [feedback, setFeedback] = React.useState(null);
+    const filteredClasses = React.useMemo(() => {
+        const q = debouncedSearch.trim().toLowerCase();
+        if (!q)
+            return classes;
+        return classes.filter((c) => c.course_code.toLowerCase().includes(q) ||
+            c.course_name.toLowerCase().includes(q) ||
+            c.lecturer_name.toLowerCase().includes(q));
+    }, [classes, debouncedSearch]);
+    const pagination = usePagination(filteredClasses, 8);
     async function handleAddSchedule(e) {
         e.preventDefault();
         setLoading(true);
@@ -103,11 +116,15 @@ export function SchedulesClient({ classes }) {
       </Card>
 
       <Card className="lg:col-span-2">
-        <CardHeader>
+        <CardHeader className="flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <CardTitle>Daftar Jadwal Perkuliahan</CardTitle>
+          <SearchInput value={search} onChange={(val) => {
+            setSearch(val);
+            pagination.resetPage();
+        }} placeholder="Cari mata kuliah atau dosen..." className="w-full sm:w-64"/>
         </CardHeader>
         <CardContent className="divide-y divide-[#E2E8F0]">
-          {classes.map((c) => (<div key={c.id} className="py-3.5 first:pt-0 last:pb-0">
+          {pagination.pagedItems.length === 0 ? (<p className="py-6 text-center text-sm text-[#64748B]">Tidak ada jadwal kelas yang cocok.</p>) : (pagination.pagedItems.map((c) => (<div key={c.id} className="py-3.5 first:pt-0 last:pb-0">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="min-w-0 font-semibold text-[#172033]">
                   {c.course_code}-{c.class_code} • {c.course_name}
@@ -125,8 +142,9 @@ export function SchedulesClient({ classes }) {
                       </button>
                     </li>))}
                 </ul>)}
-            </div>))}
+            </div>)))}
         </CardContent>
+        <PaginationControls pagination={pagination} itemLabel="kelas"/>
       </Card>
     </div>);
 }

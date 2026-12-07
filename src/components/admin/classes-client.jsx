@@ -10,6 +10,7 @@ import { Input, Label, Select } from "@/components/ui/form-controls";
 import { SearchInput, useDebouncedValue } from "@/components/ui/search-input";
 import { Modal } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableColGroup, TableHead, TableHeader, TableMobileCard, TableMobileList, TableRow, TableToolbar, TableTwoLineCell } from "@/components/ui/table";
+import { PaginationControls, usePagination } from "@/components/ui/pagination";
 import { EmptyState, FeedbackAlert, StatusBadge } from "@/components/ui/feedback";
 export function ClassesClient({ initialItems, courses, lecturers, periods, }) {
     const router = useRouter();
@@ -32,6 +33,7 @@ export function ClassesClient({ initialItems, courses, lecturers, periods, }) {
             c.course_name.toLowerCase().includes(q) ||
             c.lecturer_name.toLowerCase().includes(q));
     }, [initialItems, debouncedSearch]);
+    const pagination = usePagination(filtered, 10);
     async function handleCreate(e) {
         e.preventDefault();
         setLoading(true);
@@ -69,12 +71,15 @@ export function ClassesClient({ initialItems, courses, lecturers, periods, }) {
           </Button>
         }
       >
-        <SearchInput value={search} onChange={setSearch} placeholder="Cari mata kuliah atau dosen..." className="w-full sm:max-w-xs"/>
+        <SearchInput value={search} onChange={(val) => {
+            setSearch(val);
+            pagination.resetPage();
+        }} placeholder="Cari mata kuliah atau dosen..." className="w-full sm:max-w-xs"/>
       </TableToolbar>
 
       {filtered.length === 0 ? (<EmptyState title={search ? "Kelas tidak ditemukan" : "Belum ada kelas dibuka"} description={search ? `Tidak ada kelas yang cocok dengan "${search}".` : "Buka kelas dari mata kuliah pada periode aktif."} action={search ? (<Button variant="outline" size="sm" onClick={() => setSearch("")}>Reset Pencarian</Button>) : null}/>) : (<Card>
           <TableMobileList>
-            {filtered.map((c) => (
+            {pagination.pagedItems.map((c) => (
               <TableMobileCard
                 key={c.id}
                 title={`${c.course_code}-${c.class_code} • ${c.course_name}`}
@@ -114,7 +119,7 @@ export function ClassesClient({ initialItems, courses, lecturers, periods, }) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filtered.map((c) => (<TableRow key={c.id}>
+                {pagination.pagedItems.map((c) => (<TableRow key={c.id}>
                     <TableCell>
                       <TableTwoLineCell
                         primary={`${c.course_code}-${c.class_code} • ${c.course_name}`}
@@ -138,6 +143,7 @@ export function ClassesClient({ initialItems, courses, lecturers, periods, }) {
               </TableBody>
             </Table>
           </div>
+          <PaginationControls pagination={pagination} itemLabel="kelas"/>
         </Card>)}
 
       <Modal open={open} onClose={() => setOpen(false)} title="Buka Kelas Perkuliahan">

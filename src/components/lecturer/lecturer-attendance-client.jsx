@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Select } from "@/components/ui/form-controls";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { PaginationControls, usePagination } from "@/components/ui/pagination";
 import { EmptyState, FeedbackAlert, StatusBadge } from "@/components/ui/feedback";
 export function LecturerAttendanceClient({ classes, selectedClassId, sessions, selectedSessionId, students, defaultQrMinutes, }) {
     const router = useRouter();
@@ -30,6 +31,8 @@ export function LecturerAttendanceClient({ classes, selectedClassId, sessions, s
     });
     const [loading, setLoading] = React.useState(false);
     const [feedback, setFeedback] = React.useState(null);
+    const sessionsPagination = usePagination(sessions, 6);
+    const studentsPagination = usePagination(students, 10);
     const activeSession = sessions.find((s) => s.id === selectedSessionId) ?? null;
     async function renderQr(payload) {
         const dataUrl = await QRCode.toDataURL(payload, { width: 220, margin: 2 });
@@ -197,7 +200,7 @@ export function LecturerAttendanceClient({ classes, selectedClassId, sessions, s
           </CardHeader>
           <CardContent>
             {sessions.length === 0 ? (<p className="text-sm text-[#64748B]">Belum ada sesi pertemuan untuk kelas ini.</p>) : (<div className="space-y-2">
-                {sessions.map((s) => (<button key={s.id} type="button" onClick={() => router.push(`/lecturer/attendance?classId=${selectedClassId}&sessionId=${s.id}`)} className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-left text-sm transition-colors cursor-pointer ${s.id === activeSession?.id
+                {sessionsPagination.pagedItems.map((s) => (<button key={s.id} type="button" onClick={() => router.push(`/lecturer/attendance?classId=${selectedClassId}&sessionId=${s.id}`)} className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-left text-sm transition-colors cursor-pointer ${s.id === activeSession?.id
                     ? "border-primary bg-primary-light"
                     : "border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]"}`}>
                     <div>
@@ -212,6 +215,7 @@ export function LecturerAttendanceClient({ classes, selectedClassId, sessions, s
                   </button>))}
               </div>)}
           </CardContent>
+          <PaginationControls pagination={sessionsPagination} itemLabel="sesi"/>
         </Card>
       </div>
 
@@ -275,7 +279,7 @@ export function LecturerAttendanceClient({ classes, selectedClassId, sessions, s
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {students.map((s) => (<TableRow key={s.student_id}>
+                    {studentsPagination.pagedItems.map((s) => (<TableRow key={s.student_id}>
                         <TableCell className="font-semibold">{s.nim}</TableCell>
                         <TableCell>{s.full_name}</TableCell>
                         <TableCell>
@@ -296,6 +300,11 @@ export function LecturerAttendanceClient({ classes, selectedClassId, sessions, s
                   </TableBody>
                 </Table>)}
             </div>
+            {students.length > 0 ? (
+              <div className="-mx-5 -mb-4 overflow-hidden rounded-b-xl">
+                <PaginationControls pagination={studentsPagination} itemLabel="mahasiswa"/>
+              </div>
+            ) : null}
           </CardContent>
         </Card>) : null}
     </div>);

@@ -9,6 +9,7 @@ import { Input, Label, Select } from "@/components/ui/form-controls";
 import { SearchInput, useDebouncedValue } from "@/components/ui/search-input";
 import { Modal, ConfirmDialog } from "@/components/ui/dialog";
 import { Table, TableActionsCell, TableBody, TableCell, TableColGroup, TableHead, TableHeader, TableMobileCard, TableMobileList, TableRow, TableToolbar, TableTwoLineCell } from "@/components/ui/table";
+import { PaginationControls, usePagination } from "@/components/ui/pagination";
 import { EmptyState, FeedbackAlert, StatusBadge } from "@/components/ui/feedback";
 export function StudyProgramsClient({ initialItems, faculties, }) {
     const router = useRouter();
@@ -31,6 +32,7 @@ export function StudyProgramsClient({ initialItems, faculties, }) {
             p.name.toLowerCase().includes(q) ||
             p.faculty_name.toLowerCase().includes(q));
     }, [initialItems, debouncedSearch]);
+    const pagination = usePagination(filtered, 10);
     async function handleSave(e) {
         e.preventDefault();
         setLoading(true);
@@ -99,12 +101,15 @@ export function StudyProgramsClient({ initialItems, faculties, }) {
           </Button>
         }
       >
-        <SearchInput value={search} onChange={setSearch} placeholder="Cari prodi atau fakultas..." className="w-full sm:max-w-xs"/>
+        <SearchInput value={search} onChange={(val) => {
+            setSearch(val);
+            pagination.resetPage();
+        }} placeholder="Cari prodi atau fakultas..." className="w-full sm:max-w-xs"/>
       </TableToolbar>
 
       {filtered.length === 0 ? (<EmptyState title={search ? "Program studi tidak ditemukan" : "Belum ada program studi"} description={search ? `Tidak ada program studi yang cocok dengan "${search}".` : "Tambahkan program studi untuk menghubungkan mahasiswa dan mata kuliah."} action={search ? (<Button variant="outline" size="sm" onClick={() => setSearch("")}>Reset Pencarian</Button>) : null}/>) : (<Card>
           <TableMobileList>
-            {filtered.map((p) => (
+            {pagination.pagedItems.map((p) => (
               <TableMobileCard
                 key={p.id}
                 title={p.name}
@@ -153,7 +158,7 @@ export function StudyProgramsClient({ initialItems, faculties, }) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filtered.map((p) => (<TableRow key={p.id}>
+                {pagination.pagedItems.map((p) => (<TableRow key={p.id}>
                     <TableCell className="whitespace-nowrap font-semibold">{p.code}</TableCell>
                     <TableCell>
                       <TableTwoLineCell
@@ -185,6 +190,7 @@ export function StudyProgramsClient({ initialItems, faculties, }) {
               </TableBody>
             </Table>
           </div>
+          <PaginationControls pagination={pagination} itemLabel="program studi"/>
         </Card>)}
 
       <Modal open={open || Boolean(editTarget)} onClose={() => {

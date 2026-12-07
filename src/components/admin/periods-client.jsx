@@ -10,9 +10,11 @@ import { Badge } from "@/components/ui/badge";
 import { Input, Label, Select } from "@/components/ui/form-controls";
 import { Modal } from "@/components/ui/dialog";
 import { Table, TableActionsCell, TableBody, TableCell, TableColGroup, TableHead, TableHeader, TableMobileCard, TableMobileList, TableRow, TableToolbar, TableTwoLineCell } from "@/components/ui/table";
+import { PaginationControls, usePagination } from "@/components/ui/pagination";
 import { EmptyState, FeedbackAlert } from "@/components/ui/feedback";
 export function PeriodsClient({ initialItems }) {
     const router = useRouter();
+    const pagination = usePagination(initialItems, 10);
     const [open, setOpen] = React.useState(false);
     const [krsTarget, setKrsTarget] = React.useState(null);
     const [name, setName] = React.useState("");
@@ -115,7 +117,7 @@ export function PeriodsClient({ initialItems }) {
 
       {initialItems.length === 0 ? (<EmptyState title="Belum ada periode akademik" description="Tambahkan periode akademik untuk memulai pengelolaan semester dan KRS."/>) : (<Card>
         <TableMobileList>
-          {initialItems.map((p) => {
+          {pagination.pagedItems.map((p) => {
             const termLabel = p.term === "GANJIL" ? "Ganjil" : p.term === "GENAP" ? "Genap" : "Pendek";
             return (
               <TableMobileCard
@@ -170,7 +172,7 @@ export function PeriodsClient({ initialItems }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {initialItems.map((p) => {
+              {pagination.pagedItems.map((p) => {
                   const termLabel = p.term === "GANJIL" ? "Ganjil" : p.term === "GENAP" ? "Genap" : "Pendek";
                   return (<TableRow key={p.id}>
                   <TableCell>
@@ -212,6 +214,7 @@ export function PeriodsClient({ initialItems }) {
             </TableBody>
           </Table>
         </div>
+        <PaginationControls pagination={pagination} itemLabel="periode"/>
       </Card>)}
 
       <Modal open={open} onClose={() => setOpen(false)} title="Tambah Periode Akademik">

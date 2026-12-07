@@ -10,6 +10,7 @@ import { Input, Label, Select, Textarea } from "@/components/ui/form-controls";
 import { SearchInput, useDebouncedValue } from "@/components/ui/search-input";
 import { ConfirmDialog, Modal } from "@/components/ui/dialog";
 import { Table, TableActionsCell, TableBody, TableCell, TableColGroup, TableHead, TableHeader, TableMobileCard, TableMobileList, TableRow, TableToolbar, TableTwoLineCell } from "@/components/ui/table";
+import { PaginationControls, usePagination } from "@/components/ui/pagination";
 import { EmptyState, FeedbackAlert, StatusBadge } from "@/components/ui/feedback";
 export function CoursesClient({ initialItems, programs, }) {
     const router = useRouter();
@@ -35,6 +36,7 @@ export function CoursesClient({ initialItems, programs, }) {
             c.name.toLowerCase().includes(q) ||
             c.study_program_name.toLowerCase().includes(q));
     }, [initialItems, debouncedSearch]);
+    const pagination = usePagination(filtered, 10);
     function togglePrereq(id) {
         setPrerequisiteIds((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
     }
@@ -123,12 +125,15 @@ export function CoursesClient({ initialItems, programs, }) {
           </Button>
         }
       >
-        <SearchInput value={search} onChange={setSearch} placeholder="Cari kode atau nama mata kuliah..." className="w-full sm:max-w-xs"/>
+        <SearchInput value={search} onChange={(val) => {
+            setSearch(val);
+            pagination.resetPage();
+        }} placeholder="Cari kode atau nama mata kuliah..." className="w-full sm:max-w-xs"/>
       </TableToolbar>
 
       {filtered.length === 0 ? (<EmptyState title={search ? "Mata kuliah tidak ditemukan" : "Belum ada mata kuliah"} description={search ? `Tidak ada mata kuliah yang cocok dengan "${search}".` : "Tambahkan mata kuliah dan prasyaratnya."} action={search ? (<Button variant="outline" size="sm" onClick={() => setSearch("")}>Reset Pencarian</Button>) : null}/>) : (<Card>
           <TableMobileList>
-            {filtered.map((c) => (
+            {pagination.pagedItems.map((c) => (
               <TableMobileCard
                 key={c.id}
                 title={`${c.code} • ${c.name}`}
@@ -189,7 +194,7 @@ export function CoursesClient({ initialItems, programs, }) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filtered.map((c) => {
+                {pagination.pagedItems.map((c) => {
                   const visiblePrereqs = c.prerequisites.slice(0, 2);
                   const extraPrereqs = c.prerequisites.length - visiblePrereqs.length;
                   const prereqTitle = c.prerequisites.map((p) => p.code).join(", ");
@@ -238,6 +243,7 @@ export function CoursesClient({ initialItems, programs, }) {
               </TableBody>
             </Table>
           </div>
+          <PaginationControls pagination={pagination} itemLabel="mata kuliah"/>
         </Card>)}
 
       <Modal open={open || Boolean(editTarget)} onClose={() => {
