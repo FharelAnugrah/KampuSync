@@ -49,45 +49,267 @@
   }
 }
 
-html,
-body {
-  background-color: var(--color-background);
-  color: var(--color-text-primary);
-  font-family: var(--font-sans);
+@layer base {
+  html,
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+  }
+
+  /* Interaction affordance: pointer cursor on interactive controls, not-allowed when disabled */
+  :where(
+    button:not(:disabled):not([aria-disabled="true"]),
+    [role="button"]:not([aria-disabled="true"]),
+    a[href],
+    summary,
+    select:not(:disabled),
+    label[for],
+    input[type="checkbox"]:not(:disabled),
+    input[type="radio"]:not(:disabled)
+  ) {
+    cursor: pointer;
+  }
+
+  :where(button:disabled, select:disabled, input:disabled, textarea:disabled, [aria-disabled="true"]) {
+    cursor: not-allowed;
+  }
+
+  /* Visible focus rings for keyboard accessibility */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
 }
 
-/* Interaction affordance: pointer cursor on interactive controls, not-allowed when disabled */
-:where(
-  button:not(:disabled):not([aria-disabled="true"]),
-  [role="button"]:not([aria-disabled="true"]),
-  a[href],
-  summary,
-  select:not(:disabled),
-  label[for],
-  input[type="checkbox"]:not(:disabled),
-  input[type="radio"]:not(:disabled)
-) {
-  cursor: pointer;
-}
-
-:where(button:disabled, select:disabled, input:disabled, textarea:disabled, [aria-disabled="true"]) {
-  cursor: not-allowed;
-}
-
-/* Visible focus rings for keyboard accessibility */
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-/* Subtle page entrance when navigating routes */
-.portal-page-enter {
-  animation: portalFadeIn 180ms ease-out both;
-}
-
-@media (prefers-reduced-motion: no-preference) {
+@layer components {
+  /* Subtle page entrance when navigating routes */
   .portal-page-enter {
-    animation: portalFadeSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: portalFadeIn 180ms ease-out both;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .portal-page-enter {
+      animation: portalFadeSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+
+  /* Alert entry animation using @starting-style */
+  .alert-reveal {
+    opacity: 1;
+    transition: opacity 180ms ease-out, translate 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @starting-style {
+    .alert-reveal {
+      opacity: 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .alert-reveal {
+        translate: 0 -4px;
+      }
+    }
+  }
+
+  /* Interactive tile lift (myITS-inspired calm elevation) */
+  .interactive-tile {
+    transition:
+      background-color 150ms ease-out,
+      border-color 150ms ease-out,
+      box-shadow 180ms ease-out,
+      translate 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      scale 120ms ease-out;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .interactive-tile:hover {
+      translate: 0 -2px;
+    }
+    .interactive-tile:active {
+      scale: 0.99;
+    }
+  }
+
+  /* Header dropdown / popover micro-reveal */
+  .kampus-popover {
+    transform-origin: top right;
+    opacity: 1;
+    transition: opacity 160ms ease-out, scale 180ms cubic-bezier(0.22, 1, 0.36, 1), translate 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @starting-style {
+    .kampus-popover {
+      opacity: 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .kampus-popover {
+        scale: 0.96;
+        translate: 0 -4px;
+      }
+    }
+  }
+
+  /* Native top-layer <dialog> modal animations with discrete display & fallback */
+  .kampus-dialog {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: var(--color-surface);
+    max-width: calc(100vw - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow: hidden;
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 200ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-behavior: allow-discrete;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .kampus-dialog {
+      transform: scale(0.96) translateY(6px);
+    }
+  }
+
+  :is(.kampus-dialog[open]):where(:not([data-closing])) {
+    opacity: 1;
+  }
+
+  @starting-style {
+    :is(.kampus-dialog[open]):where(:not([data-closing])) {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.kampus-dialog[open]):where(:not([data-closing])) {
+      transform: scale(1) translateY(0);
+    }
+    @starting-style {
+      :is(.kampus-dialog[open]):where(:not([data-closing])) {
+        transform: scale(0.96) translateY(6px);
+      }
+    }
+  }
+
+  .kampus-dialog::backdrop {
+    background-color: rgba(15, 23, 42, 0);
+    transition-property: background-color, display, overlay;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  :is(.kampus-dialog[open]):where(:not([data-closing]))::backdrop {
+    background-color: rgba(15, 23, 42, 0.45);
+  }
+
+  @starting-style {
+    :is(.kampus-dialog[open]):where(:not([data-closing]))::backdrop {
+      background-color: rgba(15, 23, 42, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kampus-dialog,
+    .kampus-dialog::backdrop {
+      transition-duration: 100ms;
+    }
+  }
+
+  /* Native top-layer <dialog> mobile navigation drawer */
+  .kampus-drawer {
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    width: min(18rem, 85vw);
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    background: var(--color-surface);
+    overflow: hidden;
+    opacity: 0;
+    transition-property: opacity, translate, display, overlay;
+    transition-duration: 220ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-behavior: allow-discrete;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .kampus-drawer {
+      translate: -100% 0;
+    }
+  }
+
+  :is(.kampus-drawer[open]):where(:not([data-closing])) {
+    opacity: 1;
+  }
+
+  @starting-style {
+    :is(.kampus-drawer[open]):where(:not([data-closing])) {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.kampus-drawer[open]):where(:not([data-closing])) {
+      translate: 0 0;
+    }
+    @starting-style {
+      :is(.kampus-drawer[open]):where(:not([data-closing])) {
+        translate: -100% 0;
+      }
+    }
+  }
+
+  .kampus-drawer::backdrop {
+    background-color: rgba(15, 23, 42, 0);
+    transition-property: background-color, display, overlay;
+    transition-duration: 220ms;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  :is(.kampus-drawer[open]):where(:not([data-closing]))::backdrop {
+    background-color: rgba(15, 23, 42, 0.45);
+  }
+
+  @starting-style {
+    :is(.kampus-drawer[open]):where(:not([data-closing]))::backdrop {
+      background-color: rgba(15, 23, 42, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kampus-drawer,
+    .kampus-drawer::backdrop {
+      transition-duration: 100ms;
+    }
+  }
+
+  .cta-animated-surface {
+    background: linear-gradient(135deg, #01113b 0%, #022270 46%, #073399 78%, #011852 100%);
+    background-size: 200% 200%;
+    animation: ctaGradientShift 18s ease-in-out infinite;
+  }
+
+  .cta-glow-a {
+    animation: ctaAmbientDriftA 16s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
+  .cta-glow-b {
+    animation: ctaAmbientDriftB 20s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cta-animated-surface,
+    .cta-glow-a,
+    .cta-glow-b {
+      animation: none !important;
+    }
   }
 }
 
@@ -108,200 +330,6 @@ body {
   to {
     opacity: 1;
     translate: 0 0;
-  }
-}
-
-/* Alert entry animation using @starting-style */
-.alert-reveal {
-  opacity: 1;
-  transition: opacity 180ms ease-out, translate 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@starting-style {
-  .alert-reveal {
-    opacity: 0;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .alert-reveal {
-      translate: 0 -4px;
-    }
-  }
-}
-
-/* Interactive tile lift (myITS-inspired calm elevation) */
-.interactive-tile {
-  transition:
-    background-color 150ms ease-out,
-    border-color 150ms ease-out,
-    box-shadow 180ms ease-out,
-    translate 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    scale 120ms ease-out;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .interactive-tile:hover {
-    translate: 0 -2px;
-  }
-  .interactive-tile:active {
-    scale: 0.99;
-  }
-}
-
-/* Header dropdown / popover micro-reveal */
-.kampus-popover {
-  transform-origin: top right;
-  opacity: 1;
-  transition: opacity 160ms ease-out, scale 180ms cubic-bezier(0.22, 1, 0.36, 1), translate 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@starting-style {
-  .kampus-popover {
-    opacity: 0;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .kampus-popover {
-      scale: 0.96;
-      translate: 0 -4px;
-    }
-  }
-}
-
-/* Native top-layer <dialog> modal animations with discrete display & fallback */
-.kampus-dialog {
-  margin: auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  max-width: calc(100vw - 2rem);
-  max-height: calc(100dvh - 2rem);
-  overflow: visible;
-  opacity: 0;
-  transition-property: opacity, transform, display, overlay;
-  transition-duration: 200ms;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  transition-behavior: allow-discrete;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .kampus-dialog {
-    transform: scale(0.96) translateY(6px);
-  }
-}
-
-:is(.kampus-dialog[open]):where(:not([data-closing])) {
-  opacity: 1;
-}
-
-@starting-style {
-  :is(.kampus-dialog[open]):where(:not([data-closing])) {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :is(.kampus-dialog[open]):where(:not([data-closing])) {
-    transform: scale(1) translateY(0);
-  }
-  @starting-style {
-    :is(.kampus-dialog[open]):where(:not([data-closing])) {
-      transform: scale(0.96) translateY(6px);
-    }
-  }
-}
-
-.kampus-dialog::backdrop {
-  background-color: rgba(15, 23, 42, 0);
-  transition-property: background-color, display, overlay;
-  transition-duration: 200ms;
-  transition-timing-function: ease-out;
-  transition-behavior: allow-discrete;
-}
-
-:is(.kampus-dialog[open]):where(:not([data-closing]))::backdrop {
-  background-color: rgba(15, 23, 42, 0.45);
-}
-
-@starting-style {
-  :is(.kampus-dialog[open]):where(:not([data-closing]))::backdrop {
-    background-color: rgba(15, 23, 42, 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .kampus-dialog,
-  .kampus-dialog::backdrop {
-    transition-duration: 100ms;
-  }
-}
-
-/* Native top-layer <dialog> mobile navigation drawer */
-.kampus-drawer {
-  inset: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  width: min(18rem, 85vw);
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  background: transparent;
-  overflow: hidden;
-  opacity: 0;
-  transition-property: opacity, translate, display, overlay;
-  transition-duration: 220ms;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  transition-behavior: allow-discrete;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .kampus-drawer {
-    translate: -100% 0;
-  }
-}
-
-:is(.kampus-drawer[open]):where(:not([data-closing])) {
-  opacity: 1;
-}
-
-@starting-style {
-  :is(.kampus-drawer[open]):where(:not([data-closing])) {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :is(.kampus-drawer[open]):where(:not([data-closing])) {
-    translate: 0 0;
-  }
-  @starting-style {
-    :is(.kampus-drawer[open]):where(:not([data-closing])) {
-      translate: -100% 0;
-    }
-  }
-}
-
-.kampus-drawer::backdrop {
-  background-color: rgba(15, 23, 42, 0);
-  transition-property: background-color, display, overlay;
-  transition-duration: 220ms;
-  transition-timing-function: ease-out;
-  transition-behavior: allow-discrete;
-}
-
-:is(.kampus-drawer[open]):where(:not([data-closing]))::backdrop {
-  background-color: rgba(15, 23, 42, 0.45);
-}
-
-@starting-style {
-  :is(.kampus-drawer[open]):where(:not([data-closing]))::backdrop {
-    background-color: rgba(15, 23, 42, 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .kampus-drawer,
-  .kampus-drawer::backdrop {
-    transition-duration: 100ms;
   }
 }
 
@@ -347,29 +375,5 @@ body {
   }
   50% {
     background-position: 100% 50%;
-  }
-}
-
-.cta-animated-surface {
-  background: linear-gradient(135deg, #01113b 0%, #022270 46%, #073399 78%, #011852 100%);
-  background-size: 200% 200%;
-  animation: ctaGradientShift 18s ease-in-out infinite;
-}
-
-.cta-glow-a {
-  animation: ctaAmbientDriftA 16s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-.cta-glow-b {
-  animation: ctaAmbientDriftB 20s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cta-animated-surface,
-  .cta-glow-a,
-  .cta-glow-b {
-    animation: none !important;
   }
 }

@@ -51,7 +51,7 @@ export function Modal({ open, onClose, title, description, children, className }
       closedby="any"
       aria-labelledby={titleId}
       className={cn(
-        "kampus-dialog w-full max-w-lg rounded-xl border border-[#E2E8F0] bg-white shadow-xl",
+        "kampus-dialog w-[calc(100%-2rem)] max-w-lg rounded-xl border border-[#E2E8F0] bg-white shadow-xl",
         className
       )}
     >
