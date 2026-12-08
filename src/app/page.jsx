@@ -212,7 +212,6 @@ export default function LandingPage() {
                                 >
                                     <LogIn className="h-4 w-4" aria-hidden="true" />
                                     Login ke Portal
-                                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                                 </Link>
 
                                 <Link
@@ -514,7 +513,6 @@ export default function LandingPage() {
                                 >
                                     <LogIn className="h-4 w-4" aria-hidden="true" />
                                     Login ke Portal
-                                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                                 </Link>
                                 <Link
                                     href="#home"

@@ -170,44 +170,6 @@ export function LoginForm() {
             )}
           </Button>
         </form>
-
-        <div className="mt-6 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs text-[#475569]">
-          <p className="font-semibold text-[#172033]">
-            Akun Demo Sintetis (Password: Kampusync123!)
-          </p>
-          <ul className="mt-1.5 space-y-1">
-            <li>
-              <span className="font-medium text-[#172033]">Admin:</span>{" "}
-              <button
-                type="button"
-                onClick={() => fillDemoAccount("admin@kampusync.ac.id")}
-                className="text-primary underline-offset-2 hover:underline"
-              >
-                admin@kampusync.ac.id
-              </button>
-            </li>
-            <li>
-              <span className="font-medium text-[#172033]">Dosen & Wali:</span>{" "}
-              <button
-                type="button"
-                onClick={() => fillDemoAccount("ahmad.fauzi@kampusync.ac.id")}
-                className="text-primary underline-offset-2 hover:underline"
-              >
-                ahmad.fauzi@kampusync.ac.id
-              </button>
-            </li>
-            <li>
-              <span className="font-medium text-[#172033]">Mahasiswa:</span>{" "}
-              <button
-                type="button"
-                onClick={() => fillDemoAccount("2024101001")}
-                className="text-primary underline-offset-2 hover:underline"
-              >
-                2024101001 (Nadia Putri)
-              </button>
-            </li>
-          </ul>
-        </div>
       </div>
     </div>
   );
